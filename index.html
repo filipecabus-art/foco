@@ -984,7 +984,8 @@ body.vag .agday>.list,body.vag .agsec>.list{grid-template-columns:repeat(auto-fi
 .pgdone{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--acc) 12%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 40%,var(--line));margin-top:10px}
 .pgdone>svg{width:22px;height:22px;flex:none}.pgdone span{flex:1;display:grid}.pgdone small{color:var(--mute)}
 .pgna.ok small{color:var(--ink)}
-.pa .pdb{margin-left:auto}.pa .pdb svg,.pgrow .pdb svg{width:15px;height:15px}
+.pa .pshb{margin-left:auto}.pa .pshb svg{width:15px;height:15px}.pa .pshb+.pdb{margin-left:0}.pa .pdb{margin-left:auto}
+.pdq.pdm{color:var(--mute);font-size:14px;margin-bottom:16px}.pa .pdb svg,.pgrow .pdb svg{width:15px;height:15px}
 .pdq{margin:4px 0 8px}.pdql{margin:0 0 16px;padding-left:20px;display:grid;gap:4px;color:var(--ink)}.pdql .more{color:var(--mute);list-style:none;margin-left:-20px}
 .pdqa{display:grid;gap:8px}
 .tabs,.fab{display:none}
@@ -1565,6 +1566,13 @@ function applyGoal(){const o=E;if(!o)return;gRead();E=null;
  commit(o._new?'Meta criada':'Meta salva',()=>gUpsert(o))}
 const pDate=p=>new Date(p.dn).toLocaleDateString('pt-BR');
 const allDone=p=>{const T=S.tasks.filter(t=>t.p===p.id);return T.length>0&&T.every(t=>t.c==='done')};
+function pShare(p){if(!p||p.sh)return;if(!shOK){toast(shState==='loading'?'Conectando… tente de novo em instantes.':'Compartilhar fica disponível quando o Foco estiver sincronizado.');return}
+ const T=S.tasks.filter(t=>t.p===p.id),nf=T.reduce((a,t)=>a+(t.fl||[]).length,0),pf=(p.files||[]).length,nn=(p.notes||[]).length;
+ sheet(`<div class="sh-h"><h2>Compartilhar projeto</h2><button class="ib" data-close aria-label="Fechar">${I.x}</button></div>
+ <p class="pdq">A equipe toda vai ver <b>${esc(p.name)}</b> em Compartilhados, com ${T.length===1?'1 tarefa':T.length+' tarefas'}${nf?`, ${nf} ${nf===1?'arquivo':'arquivos'} nas tarefas`:''}${nn?' e as observações, que passam a aparecer no Canal':''}.</p>
+ <p class="pdq pdm">O projeto ganha Canal e Quadro. Para voltar a ser só seu, use o lápis de editar.${pf?` ${pf===1?'O arquivo geral do projeto fica guardado':'Os '+pf+' arquivos gerais do projeto ficam guardados'}, mas o projeto compartilhado mostra só os arquivos de cada tarefa.`:''}</p>
+ <div class="pdqa"><button class="btn pri" data-pshgo="${esc(p.id)}">${I.people} Compartilhar com a equipe</button><button class="btn ghost" data-close>Cancelar</button></div>`,'pshare')}
+function pShareGo(p){if(!p||p.sh)return;U.ptab='canal';commit('Projeto agora é compartilhado',()=>{p.sh=1;p.by=p.by||myId});if(typeof fwShareFiles==='function')fwShareFiles(p.id)}
 function pDone(p,mode){if(!p||p.dn)return;const op=S.tasks.filter(t=>t.p===p.id&&t.c!=='done');
  if(op.length&&!mode){sheet(`<div class="sh-h"><h2>Concluir projeto</h2><button class="ib" data-close aria-label="Fechar">${I.x}</button></div>
  <p class="pdq"><b>${esc(p.name)}</b> ainda tem ${op.length===1?'1 tarefa aberta':op.length+' tarefas abertas'}:</p>
@@ -1686,7 +1694,7 @@ V.projeto=()=>{const p=proj(U.pid);if(!p)return `<div class="empty"><p>Projeto n
  const top=`<section class="pgtop"><div class="pgrow"><button class="lnk pgb" data-view="projetos">${I.back}Projetos</button><span class="grow"></span><button class="ib sm" data-pedit="${esc(p.id)}" aria-label="Editar projeto" title="Editar nome, cor, área e descrição">${I.edit}</button></div>
   ${p.outcome?`<p class="po">${esc(p.outcome)}</p>`:''}<div class="pgprog"><div class="bar"><span style="width:${pct}%"></span></div><p class="ps"><b>${pct}%</b> · ${T.filter(t=>t.c==='todo').length} a fazer · ${T.filter(t=>t.c==='doing').length} fazendo · ${dn} feitas</p></div>
   ${p.dn?`<div class="pgdone">${I.check}<span><b>Projeto concluído</b><small>em ${pDate(p)}</small></span><button class="btn sm" data-preopen="${esc(p.id)}">Reabrir</button></div>`:na?`<button class="pgna" data-edit="${esc(na.id)}"><small>Próxima ação</small><b>${esc(na.t)}</b></button>`:allDone(p)?`<div class="pgna ok"><small>Tudo feito</small><button class="lnk" data-pdone="${esc(p.id)}">Concluir o projeto</button></div>`:`<div class="pgna warn"><small>Sem próxima ação</small><button class="lnk" data-padd="${esc(p.id)}">+ Definir a próxima ação</button></div>`}
-  <div class="pa"><button class="btn sm" data-popen="${esc(p.id)}">Abrir no quadro</button><button class="btn sm ghost" data-padd="${esc(p.id)}">${I.plus} Tarefa</button>${p.dn?'':`<button class="btn sm ghost pdb" data-pdone="${esc(p.id)}">${I.check} Concluir projeto</button>`}</div></section>`;
+  <div class="pa"><button class="btn sm" data-popen="${esc(p.id)}">Abrir no quadro</button><button class="btn sm ghost" data-padd="${esc(p.id)}">${I.plus} Tarefa</button>${p.dn?'':`<button class="btn sm ghost pshb" data-pshr="${esc(p.id)}" title="Compartilhar com a equipe">${I.people} Compartilhar</button><button class="btn sm ghost pdb" data-pdone="${esc(p.id)}">${I.check} Concluir projeto</button>`}</div></section>`;
  const mini=`<section class="pgtop pgmini"><div class="pgrow"><button class="lnk pgb" data-view="projetos">${I.back}Projetos</button><span class="grow"></span><span class="shb" title="Projeto compartilhado com a equipe">${I.people}</span>${p.dn?'':`<button class="btn sm ghost pdb" data-pdone="${esc(p.id)}">${I.check} Concluir</button>`}<button class="ib sm" data-pedit="${esc(p.id)}" aria-label="Editar projeto" title="Editar nome, cor e descrição">${I.edit}</button></div>${p.outcome?`<p class="po">${esc(p.outcome)}</p>`:''}${p.dn?`<div class="pgdone">${I.check}<span><b>Projeto concluído</b><small>em ${pDate(p)} · a equipe também vê assim</small></span><button class="btn sm" data-preopen="${esc(p.id)}">Reabrir</button></div>`:''}</section>`;
  if(shp){const n=T.filter(t=>t.c!=='done').length;return `<div class="pgx" style="--pc:${pc(p)}">${mini}<div class="seg ptabs sht" role="tablist" aria-label="Seções do projeto">${[['canal','Canal',I.hash],['quadro','Quadro',I.quadro]].map(([k,l,ic])=>`<button role="tab" data-ptab="${k}" class="${tab===k?'on':''}" aria-selected="${tab===k}">${ic}${l}${k==='quadro'&&n?`<b>${n}</b>`:''}</button>`).join('')}</div><div class="ptab">${tab==='canal'?chHTML(p):boardHTML(t=>t.p===p.id&&qm(t))}</div></div>`}
  const tabs=`<div class="seg ptabs" role="tablist" aria-label="Seções do projeto">${[['tarefas','Tarefas',''],['tempo','Linha do tempo',''],['arquivos','Arquivos',nF],['conversa','Observações',nN]].map(([k,l,n])=>`<button role="tab" data-ptab="${k}" class="${tab===k?'on':''}" aria-selected="${tab===k}">${l}${n?`<b>${n}</b>`:''}</button>`).join('')}</div>`;
@@ -1853,7 +1861,7 @@ function applyEdit(){const o=E;E=null;if(!o)return;const val=id=>{const e=$('#'+
  const pendI=val('clI').trim(),cl=(o.cl||[]).concat(pendI?[{id:uid(),t:pendI,d:false,l:o._sub&&(o.cl||[]).length?1:0}]:[]).map(x=>({id:x.id,t:String(x.t).trim(),d:!!x.d,l:x.l?1:0})).filter(x=>x.t);if(cl[0])cl[0].l=0;
  const w=w2hRead('ew'),dueV=val('eD')||(w&&w.quando&&!o.due?w.quando:'');
  const upd={t:t||o.t,n:val('eN'),due:dueV,st:val('eS'),pl:val('eA'),gl:val('eG'),w,who:val('eW').trim(),g:o.g,u:o.u,i:o.i,ur:Math.min(3,Math.max(0,+o.ur||0)),ctx:o.ctx,cl};
- if(o._new){if(!t)return;commit('Tarefa criada',()=>{if(p==='__new')p=np?newProj(np):null;const nt=mk({...upd,p,lk:o.lk||[],cm:o.cm||[]});setCol(nt,o.c);nt.g=o.g;nt.o=topO(o.c);S.tasks.push(nt)});return}
+ if(o._new){if(!t)return;commit('Tarefa criada',()=>{if(p==='__new')p=np?newProj(np):null;const nt=mk({...upd,p,lk:o.lk||[],cm:o.cm||[],fl:o.fl||[]});setCol(nt,o.c);nt.g=o.g;nt.o=topO(o.c);S.tasks.push(nt)});return}
  const cur=task(o._id);if(!cur)return;
  commit('Tarefa salva',()=>{if(p==='__new')p=np?newProj(np):cur.p;const pl0=cur.pl;Object.assign(cur,upd,{p});if(cur.pl!==pl0)cur.rl=0;if(cur.c!==o.c){setCol(cur,o.c);cur.o=topO(o.c)}})}
 
@@ -1911,7 +1919,7 @@ function openProj(id,sh){const p=id?proj(id):null;PE=p?{...p,tags:[...ptags(p)],
 function shTxt(on){return !shOK&&!on?(shState==='loading'?'Conectando… tente de novo em instantes.':'Conectando ao Foco… tente de novo em instantes.'):on?'Fica em Compartilhados para toda a equipe do Foco.':'Só você vê este projeto.'}
 function applyProj(){const o=PE;PE=null;if(!o)return;const name=($('#pjN')||{}).value||'',out=($('#pjO')||{}).value||'';const n=name.trim();
  if(o._new){if(!n)return;commit(o.sh?'Projeto compartilhado criado':'Projeto criado',()=>{S.projects.push({id:uid(),name:n,outcome:out.trim(),color:o.color,tags:TAGS.filter(t=>o.tags.includes(t)),cr:Date.now(),files:[],notes:[],sh:o.sh?1:0,by:o.sh?myId:''})});return}
- const p=proj(o.id);if(!p)return;commit(o.sh&&!o._was?'Projeto agora é compartilhado':!o.sh&&o._was?'Projeto voltou a ser só seu':'Projeto salvo',()=>Object.assign(p,{name:n||p.name,outcome:out.trim(),color:o.color,tags:TAGS.filter(t=>o.tags.includes(t)),sh:o.sh?1:0,by:o.sh?(p.by||myId):''}))}
+ const p=proj(o.id);if(!p)return;if(o.sh&&!o._was&&typeof fwShareFiles==='function')setTimeout(()=>fwShareFiles(p.id),0);commit(o.sh&&!o._was?'Projeto agora é compartilhado':!o.sh&&o._was?'Projeto voltou a ser só seu':'Projeto salvo',()=>Object.assign(p,{name:n||p.name,outcome:out.trim(),color:o.color,tags:TAGS.filter(t=>o.tags.includes(t)),sh:o.sh?1:0,by:o.sh?(p.by||myId):''}))}
 function openFilter(){const b=(v,l,c,on)=>`<button class="sp${on?' on':''}" data-fp="${esc(v)}"><i style="background:${c}"></i><span>${l}</span><em>${open(v||undefined)}</em></button>`;
  sheet(`<div class="sh-h"><h2>Filtrar</h2><button class="ib" data-close aria-label="Fechar">${I.x}</button></div><div class="fl">${`<button class="sp${!U.fp?' on':''}" data-fp=""><i style="background:transparent;border:1.5px solid var(--mute)"></i><span>Todos os projetos</span></button>`}${S.projects.filter(p=>!p.dn||U.fp===p.id).map(p=>b(p.id,esc(p.name),pc(p),U.fp===p.id)).join('')}<button class="sp${U.fp==='none'?' on':''}" data-fp="none"><i style="background:var(--line)"></i><span>Sem projeto</span><em>${open(null)}</em></button>${usedTags().length?`<p class="sph2">Por área</p>`+usedTags().map(tg=>`<button class="sp${U.fp==='tag:'+tg?' on':''}" data-fp="tag:${tg}"><i class="tgi"></i><span>${tg}</span><em>${openTag(tg)}</em></button>`).join(''):''}</div><div class="sh-f"><button class="btn" data-pnew>${I.plus} Novo projeto</button></div>`,'fp')}
 function copyBackup(){const j=JSON.stringify(S);const fb=()=>{sheet(`<div class="sh-h"><h2>Backup</h2><button class="ib" data-close aria-label="Fechar">${I.x}</button></div><p class="sub">Selecione tudo, copie e guarde numa nota ou arquivo.</p><textarea class="mono" rows="10" readonly id="bkT">${esc(j)}</textarea><div class="sh-f"><span class="grow"></span><button class="btn pri" data-close>Pronto</button></div>`,'bk');setTimeout(()=>{const t=$('#bkT');if(t)t.select()},100)};
@@ -2048,6 +2056,8 @@ document.addEventListener('click',e=>{const T=e.target,c=s=>T.closest(s);let el;
   if(a==='sub'){agMenu=null;agSubFor=id;agSubL=false;refocus=`.agsf[data-agsf="${id}"] input`;render();return}
   agMenu={id,mode:agMenu&&agMenu.mode===a?'':a};if(a==='proj')refocus=`.agpf input`;render();const f=$('.agpf input');if(f)f.select();return}
  if(el=c('[data-agp]')){const id=el.closest('[data-id]').dataset.id,t=task(id),pid=el.dataset.agp||null;agMenu=null;if(t)commit(pid?'Movida para '+proj(pid).name:'Tirada do projeto',()=>{t.p=pid});return}
+ if(el=c('[data-pshr]')){pShare(proj(el.dataset.pshr));return}
+ if(el=c('[data-pshgo]')){const p=proj(el.dataset.pshgo);SM=null;closeSheet();pShareGo(p);return}
  if(el=c('[data-pdgo]')){const p=proj(el.dataset.pd),m=el.dataset.pdgo;SM=null;closeSheet();pDone(p,m);return}
  if(el=c('[data-pdone]')){pDone(proj(el.dataset.pdone));return}
  if(el=c('[data-preopen]')){const p=proj(el.dataset.preopen);if(p&&p.dn)commit('Projeto reaberto',()=>{p.dn=0});return}
@@ -2306,6 +2316,14 @@ upOne=async function(file){if(file.size>50*1048576)throw{code:'too_large'};const
  if(error)throw{code:/exceed|too large|size/i.test(error.message)?'too_large':isNet(error)?'store_unavailable':'failed'};
  return{id:path,n:file.name,ty:file.type||'',sz:file.size,at:Date.now(),w:0}};
 const fwOld=f=>!String(f.id).includes('/');
+async function fwShareFiles(pid){const pre='u/'+myUid+'/',map={},its=[];if(!myUid)return;
+ const add=f=>{if(f&&String(f.id).startsWith(pre))its.push(f.id)};
+ S.tasks.filter(t=>t.p===pid).forEach(t=>(t.fl||[]).forEach(add));const p0=proj(pid);if(p0)(p0.files||[]).forEach(add);
+ if(!its.length)return;let bad=0;
+ for(const id of [...new Set(its)]){const to='s/'+pid+'/'+id.slice(pre.length);try{const{error}=await sb.storage.from('files').copy(id,to);if(error)throw error;map[id]=to}catch(e){bad++}}
+ if(Object.keys(map).length){const fix=f=>{if(f&&map[f.id])f.id=map[f.id]};S.tasks.filter(t=>t.p===pid).forEach(t=>(t.fl||[]).forEach(fix));const p=proj(pid);if(p)(p.files||[]).forEach(fix);S.updated=Date.now();save();render();
+  try{await sb.storage.from('files').remove(Object.keys(map))}catch(e){}}
+ if(bad)toast(bad===1?'1 arquivo não pôde ser compartilhado. Envie de novo na tarefa.':bad+' arquivos não puderam ser compartilhados. Envie de novo nas tarefas.')}
 fDown=async function(f){if(fwOld(f)){toast('Este arquivo ficou no Foco antigo e não foi trazido.');return}
  const{data,error}=await sb.storage.from('files').download(f.id);if(error||!data){toast(isNet(error)?'Sem conexão. Tente de novo.':'Não foi possível baixar o arquivo.');return}
  const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=f.n||'arquivo';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)};
