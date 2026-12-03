@@ -988,6 +988,7 @@ body.vag .agday>.list,body.vag .agsec>.list{grid-template-columns:repeat(auto-fi
 .pdq.pdm{color:var(--mute);font-size:14px;margin-bottom:16px}.pa .pdb svg,.pgrow .pdb svg{width:15px;height:15px}
 .pdq{margin:4px 0 8px}.pdql{margin:0 0 16px;padding-left:20px;display:grid;gap:4px;color:var(--ink)}.pdql .more{color:var(--mute);list-style:none;margin-left:-20px}
 .pdqa{display:grid;gap:8px}
+.fxcv{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999;display:none}
 .tabs,.fab{display:none}
 
 @container (min-width:1040px){
@@ -1222,7 +1223,7 @@ function dueInfo(t){if(!t.due||t.c==='done')return null;const[y,m,d]=String(t.du
  if(n<0)return{c:'late',x:'Atrasada · '+dm};if(n===0)return{c:'today',x:'Hoje'};if(n===1)return{c:'',x:'Amanhã'};
  if(n<7)return{c:'',x:['dom','seg','ter','qua','qui','sex','sáb'][due.getDay()]+' '+dm};return{c:'',x:dm}}
 function moveTo(t,k){if(k==='wait'){t.g='wait';if(t.c==='done'||t.c==='hold')t.c='todo';t.dn=0}else{if(t.g==='wait'&&k!=='done')t.g='next';setCol(t,k)}}
-function setCol(t,c){t.c=c;if(c==='done'){t.dn=Date.now();if(t.g==='in'||t.g==='some')t.g='next'}else{t.dn=0;if(t.g==='in')t.g='next'}}
+function setCol(t,c){const was=t.c;t.c=c;if(c==='done'){if(was!=='done')fxWant(1);t.dn=Date.now();if(t.g==='in'||t.g==='some')t.g='next'}else{t.dn=0;if(t.g==='in')t.g='next'}}
 
 function seedHlog(){const r={};for(let i=1;i<=27;i++){const a=HABD.map(h=>h[0]).filter((id,j)=>((i*5+j*7+i*j)%9)<(i%4===0?9:5));if(a.length)r[dstr(-i)]=a}r[dstr(0)]=['h2','h4'];return r}
 function seedBrains(o){const t=o.tasks.find(x=>x.t==='Configurar formulário de contato'),now=Date.now();return[{id:'b1',t:'Ideias para o site pessoal',p:'p1',body:'Quero um site simples, rápido e que mostre trabalho real.\n\n📁 Lançar site pessoal\n'+(t?'☐ '+t.t+'\n':'')+'\nPerguntas em aberto:\n- Vale ter blog desde o início?\n- Domínio .com ou .com.br?\n',links:[{k:'p',id:'p1'}].concat(t?[{k:'t',id:t.id}]:[]),cr:now-2*36e5,up:now-2*36e5}]}
@@ -1342,8 +1343,43 @@ function rollOver(){const td=dstr(0);if(rollDay&&rollDay!==td)agDay=null;rollDay
  hist.length=0;S.updated=Date.now();save();return L.length}
 setInterval(()=>{if(rollDay&&rollDay!==dstr(0)&&!SM)render()},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&rollDay&&rollDay!==dstr(0)&&!SM)render()});
-function commit(msg,fn){const before=JSON.stringify(S);fn();if(JSON.stringify(S)===before){render();return}
- S.updated=Date.now();hist.push(before);if(hist.length>50)hist.shift();save();render();if(msg)toast(msg,true)}
+function commit(msg,fn){FX.q=0;const before=JSON.stringify(S);fn();if(JSON.stringify(S)===before){FX.q=0;render();return}
+ S.updated=Date.now();hist.push(before);if(hist.length>50)hist.shift();save();render();if(msg)toast(msg,true);if(FX.q){const q=FX.q;FX.q=0;requestAnimationFrame(()=>fxCelebrate(q))}}
+/* ---------- comemoração: faíscas (adaptado do ClickSpark, React Bits — MIT + Commons Clause, David Haz) e confetes ---------- */
+const FX={cv:null,cx:null,raf:0,b:[],c:[],r:1,p:{x:0,y:0,t:-1e9},q:0};
+const FXC=['#3B82F6','#FFC83D','#F97316','#EC4899','#8B5CF6','#14B8A6'];
+const fxEase=t=>1-Math.pow(1-t,3),fxCl=(v,a,b)=>Math.min(b,Math.max(a,v)),fxSm=(a,b,x)=>{const t=fxCl((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const fxReduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+addEventListener('pointerdown',e=>{FX.p={x:e.clientX,y:e.clientY,t:performance.now()}},{capture:true,passive:true});
+addEventListener('pointerup',e=>{FX.p={x:e.clientX,y:e.clientY,t:performance.now()}},{capture:true,passive:true});
+function fxCanvas(){if(!FX.cv){const c=document.createElement('canvas');c.setAttribute('aria-hidden','true');c.className='fxcv';document.body.appendChild(c);FX.cv=c;FX.cx=c.getContext('2d')}
+ const r=Math.min(devicePixelRatio||1,2),w=innerWidth,h=innerHeight;if(FX.cv.width!==Math.ceil(w*r)||FX.cv.height!==Math.ceil(h*r)){FX.cv.width=Math.ceil(w*r);FX.cv.height=Math.ceil(h*r)}FX.r=r;FX.cv.style.display='block';return FX.cx}
+function fxStar(c,x,y,rad,rot){const pin=rad*.16;c.beginPath();c.moveTo(x+Math.cos(rot)*rad,y+Math.sin(rot)*rad);for(let i=1;i<=4;i++){const a=rot+i*Math.PI/2,m=a-Math.PI/4;c.quadraticCurveTo(x+Math.cos(m)*pin,y+Math.sin(m)*pin,x+Math.cos(a)*rad,y+Math.sin(a)*rad)}c.closePath()}
+function fxSpark(x,y,o={}){const n=o.count||10,R=o.radius||34,size=o.size||12,wd=o.width||2.2,dur=o.duration||520,off=Math.random()*FXC.length|0;
+ FX.b.push({x,y,R,size,wd,dur,t0:performance.now(),ring:o.ring!==false,sp:Array.from({length:n},(_,i)=>({a:-Math.PI/2+i*Math.PI*2/n+(Math.random()-.5)*.35,reach:1+(Math.random()-.5)*.2,sc:1+(Math.random()-.5)*.25,life:1+(Math.random()-.5)*.15,spin:Math.random()-.5,star:i%3===1,col:FXC[(i+off)%FXC.length]}))})}
+function fxConfetti(x,y,o={}){const n=o.count||26,now=performance.now();for(let i=0;i<n;i++){const a=(o.dir??-90)*Math.PI/180+(Math.random()-.5)*(o.spread||110)*Math.PI/180,v=(o.vmin||240)+Math.random()*((o.vmax||520)-(o.vmin||240));
+ FX.c.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,w:5+Math.random()*5,h:7+Math.random()*7,rot:Math.random()*6.28,vr:(Math.random()-.5)*12,tilt:Math.random()*6.28,vt:6+Math.random()*8,col:FXC[Math.random()*FXC.length|0],round:Math.random()<.25,t0:now+(o.delay||0)*Math.random(),life:(o.life||1300)*(.8+Math.random()*.4)})}}
+function fxFrame(now){FX.raf=0;const c=FX.cx,r=FX.r;if(!c)return;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,FX.cv.width,FX.cv.height);c.setTransform(r,0,0,r,0,0);
+ FX.b=FX.b.filter(b=>{const el=now-b.t0;let alive=false;
+  if(b.ring){const p=el/(b.dur*.8);if(p<1){alive=true;c.globalAlpha=Math.pow(1-p,2)*.7;c.strokeStyle=b.sp[0].col;c.lineWidth=Math.max(.5,b.wd*(1-p)*.9);c.beginPath();c.arc(b.x,b.y,2+b.R*.6*fxEase(p),0,Math.PI*2);c.stroke()}}
+  b.sp.forEach(s=>{const life=b.dur*s.life,p=el/life;if(p>=1)return;alive=true;const e=fxEase(fxCl(p,0,1)),d=b.R*s.reach*e,fade=1-fxSm(s.star?.7:.55,1,p);c.strokeStyle=c.fillStyle=s.col;
+   if(s.star){const tw=Math.pow(Math.sin(Math.PI*fxCl(p*1.1,0,1)),.7),rad=b.size*.6*s.sc*tw,x=b.x+Math.cos(s.a)*d,y=b.y+Math.sin(s.a)*d;if(rad>.05){c.globalAlpha=fade*.2;c.beginPath();c.arc(x,y,rad*1.1,0,Math.PI*2);c.fill();c.globalAlpha=fade;fxStar(c,x,y,rad,s.a+s.spin*p*Math.PI*.5);c.fill()}}
+   else{const len=b.size*s.sc*Math.pow(1-p,1.6),x1=b.x+Math.cos(s.a)*d,y1=b.y+Math.sin(s.a)*d,x2=b.x+Math.cos(s.a)*(d+Math.max(.01,len)),y2=b.y+Math.sin(s.a)*(d+Math.max(.01,len));c.lineCap='round';c.globalAlpha=fade*.14;c.lineWidth=b.wd*4.5;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.globalAlpha=fade;c.lineWidth=b.wd*s.sc;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()}});
+  return alive});
+ FX.c=FX.c.filter(q=>{const el=now-q.t0;if(el<0)return true;if(el>q.life)return false;const dt=Math.min(.05,(now-(q.last||q.t0))/1000);q.last=now;
+  q.vy+=1100*dt;q.vx*=Math.pow(.18,dt);q.vy*=Math.pow(.35,dt);q.x+=q.vx*dt;q.y+=q.vy*dt;q.rot+=q.vr*dt;q.tilt+=q.vt*dt;
+  c.globalAlpha=1-fxSm(.7,1,el/q.life);c.fillStyle=q.col;c.save();c.translate(q.x,q.y);c.rotate(q.rot);c.scale(1,Math.cos(q.tilt));if(q.round){c.beginPath();c.arc(0,0,q.w*.45,0,Math.PI*2);c.fill()}else c.fillRect(-q.w/2,-q.h/2,q.w,q.h);c.restore();return true});
+ c.globalAlpha=1;if(FX.b.length||FX.c.length)FX.raf=requestAnimationFrame(fxFrame);else FX.cv.style.display='none'}
+function fxRun(){fxCanvas();if(!FX.raf)FX.raf=requestAnimationFrame(fxFrame)}
+function fxAt(){const p=FX.p;if(performance.now()-p.t<1500&&p.x>0&&p.y>0)return[p.x,p.y];const a=document.activeElement,r=a&&a!==document.body&&a.getBoundingClientRect?a.getBoundingClientRect():null;return r&&r.width?[r.left+r.width/2,r.top+r.height/2]:[innerWidth/2,innerHeight/2]}
+function fxCelebrate(level){if(!level)return;const[x,y]=fxAt();
+ if(fxReduced()){fxSpark(x,y,{count:6,radius:22,duration:320});fxRun();return}
+ if(level>1){fxSpark(x,y,{count:14,radius:52,size:16,width:2.6,duration:700});fxConfetti(x,y,{count:40,vmax:620});
+  const W=innerWidth,H=innerHeight;fxConfetti(0,H,{count:70,dir:-62,spread:40,vmin:700,vmax:1150,life:2600,delay:250});fxConfetti(W,H,{count:70,dir:-118,spread:40,vmin:700,vmax:1150,life:2600,delay:250})}
+ else{fxSpark(x,y);fxConfetti(x,y,{count:22,vmin:200,vmax:440,life:1150})}
+ fxRun()}
+function fxWant(l){FX.q=Math.max(FX.q,l)}
+
 function undo(){const b=hist.pop();if(!b){toast('Nada para desfazer');return}S=JSON.parse(b);S.updated=Date.now();save();render();toast('Desfeito')}
 let tt=0;function toast(m,u){const el=$('#toast');el.innerHTML=`<span>${esc(m)}</span>${u?'<button data-undo>Desfazer</button>':''}`;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),u?5000:2400)}
 
@@ -1578,7 +1614,7 @@ function pDone(p,mode){if(!p||p.dn)return;const op=S.tasks.filter(t=>t.p===p.id&
  <p class="pdq"><b>${esc(p.name)}</b> ainda tem ${op.length===1?'1 tarefa aberta':op.length+' tarefas abertas'}:</p>
  <ul class="pdql">${op.slice(0,6).map(t=>`<li>${esc(t.t)}</li>`).join('')}${op.length>6?`<li class="more">e mais ${op.length-6}</li>`:''}</ul>
  <div class="pdqa"><button class="btn pri" data-pdgo="all" data-pd="${esc(p.id)}">Concluir as tarefas também</button><button class="btn" data-pdgo="keep" data-pd="${esc(p.id)}">Deixar as tarefas como estão</button><button class="btn ghost" data-close>Cancelar</button></div>`,'pdone');return}
- commit('Projeto concluído',()=>{p.dn=Date.now();if(mode==='all')op.forEach(t=>moveTo(t,'done'))})}
+ commit('Projeto concluído',()=>{p.dn=Date.now();fxWant(2);if(mode==='all')op.forEach(t=>moveTo(t,'done'))})}
 const stuckProjects=()=>S.projects.filter(p=>!p.dn&&!S.tasks.some(t=>t.p===p.id&&(t.g==='next'||t.g==='wait')&&t.c!=='done'&&t.c!=='hold'));
 const RVSUB={revisao:'Feche a semana e planeje a próxima',metas:'Metas SMART da semana',matriz:'Priorize pelo que realmente importa',listas:'Próximas ações por contexto'};
 let hDay=null,hMon=0,hEdit=false,HD=null,hsupp=false,bAll=false,BM=null,bT=0,bSwap=false;
