@@ -1108,6 +1108,9 @@ body.locked .app,body.locked .fab,body.locked .tabs{display:none!important}
 .acok .btn{justify-self:start}
 @media(max-width:560px){.acadd{grid-template-columns:minmax(0,1fr)}}
 
+.gpw{position:relative;display:block}.gpw input{width:100%;padding-right:84px!important}
+.gpeye{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:32px;padding:0 10px;border:0;border-radius:8px;background:var(--soft);color:var(--ink);font-size:13px;font-weight:500}
+
 </style>
 </head>
 <body>
@@ -2290,17 +2293,18 @@ function gateHTML(msg){const boot=gMode==='boot';
  return `<div class="gbox"><div class="glogo">${LOGO}<b>Foco</b></div>
  <h1>${boot?'Primeiro acesso':'Entrar'}</h1><p class="gsub">${boot?'Crie a conta de administrador. Você vai usar o código que recebeu na configuração.':'Use o e-mail e a senha que o administrador do Foco criou para você.'}</p>
  <form id="gF" novalidate>${boot?'<label class="f"><span>Seu nome</span><input id="gN" autocomplete="name" required></label>':''}
- <label class="f"><span>E-mail</span><input id="gE" type="email" autocomplete="username" inputmode="email" required></label>
- <label class="f"><span>Senha${boot?' <small class="fh">mínimo 8 caracteres</small>':''}</span><input id="gP" type="password" autocomplete="${boot?'new-password':'current-password'}" required></label>
+ <label class="f"><span>E-mail</span><input id="gE" type="email" autocomplete="username" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+ <label class="f"><span>Senha${boot?' <small class="fh">mínimo 8 caracteres</small>':''}</span><span class="gpw"><input id="gP" type="password" autocomplete="${boot?'new-password':'current-password'}" autocapitalize="none" autocorrect="off" spellcheck="false" required><button type="button" class="gpeye" data-gpeye aria-label="Mostrar senha" aria-pressed="false">Mostrar</button></span></label>
  ${boot?'<label class="f"><span>Código de primeiro acesso</span><input id="gC" autocomplete="off" autocapitalize="characters" required></label>':''}
  <p class="gerr" id="gErr" role="alert">${msg?esc(msg):''}</p>
  <button class="btn pri gbtn" id="gB">${boot?'Criar conta e entrar':'Entrar'}</button></form>
  ${boot?'<button class="lnk gsw" data-gmode="login">Já tenho conta</button>':'<p class="gnote">Esqueceu a senha? Peça ao administrador para criar uma nova.</p><button class="lnk gsw" data-gmode="boot" id="gBoot" hidden>Primeiro acesso do administrador</button>'}</div>`}
 function showGate(msg){document.body.classList.add('locked');const g=$('#gate');g.hidden=false;g.innerHTML=gateHTML(msg);
  if(gMode==='login')team('status').then(j=>{const b=$('#gBoot');if(b&&j&&j.hasAdmin===false)b.hidden=false});setTimeout(()=>{const i=$(gMode==='boot'?'#gN':'#gE');if(i)i.focus()},50)}
-document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-gmode]');if(!el)return;gMode=el.dataset.gmode;showGate()});
+document.addEventListener('click',e=>{const ey=e.target.closest&&e.target.closest('[data-gpeye]');if(ey){e.preventDefault();const i=$('#gP'),sh=i.type==='password';i.type=sh?'text':'password';ey.textContent=sh?'Ocultar':'Mostrar';ey.setAttribute('aria-pressed',sh);ey.setAttribute('aria-label',sh?'Ocultar senha':'Mostrar senha');i.focus();return}
+ const el=e.target.closest&&e.target.closest('[data-gmode]');if(!el)return;gMode=el.dataset.gmode;showGate()});
 document.addEventListener('submit',async e=>{if(e.target.id!=='gF')return;e.preventDefault();e.stopImmediatePropagation();const v=id=>{const x=$('#'+id);return x?x.value.trim():''};
- const btn=$('#gB'),er=$('#gErr'),email=v('gE').toLowerCase(),pw=$('#gP').value;er.textContent='';
+ const btn=$('#gB'),er=$('#gErr'),email=v('gE').toLowerCase(),pw=$('#gP').value.trim();er.textContent='';
  if(!email||!pw){er.textContent='Preencha e-mail e senha.';return}btn.disabled=true;btn.textContent='Aguarde…';
  try{if(gMode==='boot'){const j=await team('bootstrap',{name:v('gN'),email,password:pw,code:v('gC')});if(j.error)throw new Error(j.error)}
   const{error}=await sb.auth.signInWithPassword({email,password:pw});
@@ -2348,8 +2352,8 @@ function contaHTML(){const adm=ME&&ME.role==='admin';
 const tmMsg=m=>`Olá, ${m.name}! Seu acesso ao Foco da WGS:\n${location.origin+location.pathname}\nE-mail: ${m.email}\nSenha provisória: ${m.password}\nDepois de entrar, troque a senha em Conta e equipe.`;
 document.addEventListener('submit',async e=>{const f=e.target;if(!['aNmF','aPwF','aAddF'].includes(f.id))return;e.preventDefault();e.stopImmediatePropagation();
  if(f.id==='aNmF'){const n=$('#aNm').value.trim();if(!n)return;const{error}=await sb.from('members').update({name:n}).eq('user_id',myUid);if(error){toast('Não foi possível salvar.');return}ME.name=n;NM.delete(myUid);toast('Nome salvo');contaDraw();return}
- if(f.id==='aPwF'){const p=$('#aPw').value;if(p.length<8){toast('A senha precisa ter pelo menos 8 caracteres.');return}const{error}=await sb.auth.updateUser({password:p});if(error){toast(/same|different/i.test(error.message)?'Use uma senha diferente da atual.':'Não foi possível trocar a senha.');return}$('#aPw').value='';toast('Senha trocada');return}
- if(f.id==='aAddF'){const m={name:$('#aAN').value.trim(),email:$('#aAE').value.trim().toLowerCase(),password:$('#aAP').value,role:$('#aAR').value};const b=f.querySelector('button');b.disabled=true;b.textContent='Criando…';
+ if(f.id==='aPwF'){const p=$('#aPw').value.trim();if(p.length<8){toast('A senha precisa ter pelo menos 8 caracteres.');return}const{error}=await sb.auth.updateUser({password:p});if(error){toast(/same|different/i.test(error.message)?'Use uma senha diferente da atual.':'Não foi possível trocar a senha.');return}$('#aPw').value='';toast('Senha trocada');return}
+ if(f.id==='aAddF'){const m={name:$('#aAN').value.trim(),email:$('#aAE').value.trim().toLowerCase(),password:$('#aAP').value.trim(),role:$('#aAR').value};const b=f.querySelector('button');b.disabled=true;b.textContent='Criando…';
   const j=await team('add',m);if(j.error){toast(j.error);b.disabled=false;b.textContent='Adicionar pessoa';return}tmAdded=m;const{data}=await sb.from('members').select('user_id,email,name,role,created_at').order('created_at');TM=data||TM;contaDraw(true)}},true);
 document.addEventListener('click',async e=>{const c=s=>e.target.closest&&e.target.closest(s);let el;
  if(c('[data-conta]')){e.preventDefault();openConta();return}
