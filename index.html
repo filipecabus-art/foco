@@ -950,6 +950,24 @@ body.lock #toast.show{transform:translate(-50%,0)}
 .seg.urseg button.on.ur1,.seg.urseg button.on.ur2,.seg.urseg button.on.ur3{background:var(--uc);color:var(--uf)}
 .urk{flex:none;display:grid;place-items:center;min-width:26px;height:20px;padding:0 6px;border-radius:6px;background:var(--uc);color:var(--uf);font:800 12px/1 var(--bf);letter-spacing:1px}
 .hrow.on .urk{opacity:.45}
+body.vag .agday>.list,body.vag .agsec>.list{grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));align-items:start}
+.agbar{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:12px;margin-bottom:28px}
+.agbar .agd{margin:0}
+.agkt{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 14px 0 12px;border:1px solid var(--line);border-radius:99px;background:var(--card);font-size:14px;color:var(--ink)}
+.agbar .agkt{margin-left:6px;position:relative}
+.agbar .agkt::before{content:"";position:absolute;left:-7px;top:7px;bottom:7px;width:1px;background:var(--line)}
+.agkt svg{width:16px;height:16px}
+.agkt:hover{border-color:var(--mute)}
+.agkt.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.agday header .agkt{align-self:center;min-height:32px;font-size:13px}
+.agday header .agkt span{color:inherit;font-size:inherit}
+.agk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start}
+.akc{--cc:var(--c-todo);display:flex;flex-direction:column;gap:8px;min-height:140px;padding:8px;border:1px solid var(--line);border-top:3px solid var(--cc);border-radius:12px;background:var(--bg)}
+.akc.ak-doing{--cc:var(--c-doing)}.akc.ak-done{--cc:var(--c-done)}
+.akc header{display:flex;align-items:center;gap:8px;padding:2px 4px}
+.akc h3{font-size:15px;flex:1}
+.akc .list{min-height:60px}
+.agday.agall{margin-top:16px}
 .tabs,.fab{display:none}
 
 @container (min-width:1040px){
@@ -974,6 +992,7 @@ body.lock #toast.show{transform:translate(-50%,0)}
 
 @media(max-width:1100px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.srch{width:180px}}
 @media(max-width:860px){
+.agk{grid-template-columns:minmax(0,1fr)}
 .top .hlogo{display:grid}
 .htiles{display:none}
 .chw{height:clamp(300px,calc(100dvh - 330px - env(safe-area-inset-bottom)),760px);border-radius:14px}body.vcanal .fab{display:none!important}.vcanal .main{padding-bottom:calc(84px + env(safe-area-inset-bottom))}.chm{padding-right:30px}
@@ -1418,9 +1437,12 @@ function agMenuHTML(t){const md=agMenu.mode,act=activeProjects();
  <button type="button" data-agact="list" class="${md==='list'?'on':''}">${I.projetos}<span><b>Projetos em andamento</b><small>${act.length} ${act.length===1?'ativo':'ativos'} · toque para colocar a tarefa em um deles</small></span></button>${md==='list'?`<div class="agpl">${act.map(p=>`<button type="button" data-agp="${esc(p.id)}" class="${t.p===p.id?'on':''}"><i style="background:${pc(p)}"></i><span>${esc(p.name)}</span><em>${open(p.id)}</em></button>`).join('')||'<p>Nenhum projeto em andamento ainda.</p>'}${t.p?'<button type="button" data-agp="">Tirar do projeto</button>':''}</div>`:''}
  <div class="agwhen"><span>Agenda</span><button type="button" data-agpl="0" class="${t.pl===dstr(0)?'on':''}">Hoje</button><button type="button" data-agpl="1" class="${t.pl===dstr(1)?'on':''}">Amanhã</button><label class="agdate" title="Escolher dia">${I.cal}<input type="date" data-agpld value="${esc(t.pl)}" aria-label="Escolher dia"></label>${t.pl?'<button type="button" data-agpl="x">Tirar</button>':''}</div>
  <div class="agwhen agur"><span>Urgência</span>${[1,2,3].map(k=>`<button type="button" data-agur="${k}" class="ur${k}${t.ur===k?' on':''}" aria-pressed="${t.ur===k}" aria-label="${URN[k]}" title="${URN[k]}">${URL3[k]}</button>`).join('')}${t.ur?'<button type="button" data-agur="0">Tirar</button>':''}</div></div>`}
+const agKT=()=>`<button type="button" class="agkt${U.agk?' on':''}" data-agk aria-pressed="${!!U.agk}" title="${U.agk?'Voltar para a lista':'Ver as tarefas em quadro'}">${I.quadro}<span>Quadro</span></button>`;
+function agBoard(T){const grp=t=>t.c==='done'?'done':t.c==='doing'?'doing':'todo';
+ return `<div class="agk">${[['todo','A fazer','Nada a fazer aqui'],['doing','Fazendo','Arraste aqui o que está fazendo'],['done','Feito','Arraste aqui o que terminar']].map(([k,l,e])=>{const a=T.filter(t=>grp(t)===k).sort(agSort);return `<section class="akc ak-${k}" data-drop="acol:${k}"><header><h3>${l}</h3><span class="n">${a.length}</span></header><div class="list" data-empty="${e}">${a.map(t=>agCard(t)).join('')}</div></section>`}).join('')}</div>`}
 function agComposer(days,def,ph){const last=agLast&&task(agLast),sb=!!(agSub&&last);if(agDay===null)agDay=def;ph=ph||'O que você vai fazer?';
  return `<form class="agf${sb?' sub':''}" id="agF"><button type="button" class="ib ind${sb?' on':''}" data-agsub aria-pressed="${sb}" aria-label="Adicionar como subtarefa da última" title="Subtarefa (Tab · Shift+Tab volta)"${last?'':' hidden'}>${I.sub}</button><input id="agI" data-ph="${esc(ph)}" placeholder="${sb?'Subtarefa de “'+esc(last.t)+'”':esc(ph)}" autocomplete="off" enterkeyhint="send" aria-label="Adicionar à agenda"><button class="btn pri">${I.plus}<span>Adicionar</span></button></form>
- ${days.length?`<div class="chips agd" role="group" aria-label="Dia da nova tarefa"${sb?' hidden':''}>`:'<div hidden>'}${days.map(([v,l])=>`<button type="button" data-agd="${v}" class="${agDay===v?'on':''}">${l}</button>`).join('')}</div>`}
+ <div class="agbar">${days.length?`<div class="chips agd" role="group" aria-label="Dia da nova tarefa"${sb?' hidden':''}>`:'<div hidden>'}${days.map(([v,l])=>`<button type="button" data-agd="${v}" class="${agDay===v?'on':''}">${l}</button>`).join('')}</div>${agKT()}</div>`}
 V.agenda=()=>{const at=['hoje','semana','tudo'].includes(U.at)?U.at:'hoje',A=S.tasks.filter(t=>t.g!=='in'&&t.g!=='some'&&vis(t)),td=dstr(0),W=weekDays(),inb=S.tasks.filter(t=>t.g==='in').length;
  const Q={hoje:'O que vou fazer hoje?',semana:'O que vou fazer essa semana?',tudo:'O que tenho para fazer?'}[at];
  const seg=`<div class="seg lseg">${[['hoje','Hoje'],['semana','Semana'],['tudo','Tudo']].map(([k,l])=>`<button data-at="${k}" class="${at===k?'on':''}">${l}</button>`).join('')}</div><h2 class="agq">${Q}</h2>`;
@@ -1428,7 +1450,7 @@ V.agenda=()=>{const at=['hoje','semana','tudo'].includes(U.at)?U.at:'hoje',A=S.t
   const sug=A.filter(t=>!t.pl&&t.c!=='done'&&t.c!=='hold'&&(qOf(t)===1||(t.due&&t.due<=td))).slice(0,6);
   return seg+agComposer([[td,'Hoje'],[dstr(1),'Amanhã'],['','Sem dia']],td)+
   `<div class="agprog"><b>${dn} de ${T.length}</b><span>feitas hoje</span><div class="bar"><span style="width:${T.length?Math.round(dn/T.length*100):0}%"></span></div></div>
-  ${(()=>{const full=T.length>0&&dn===T.length,man=U.agmin&&U.agmin.d===td&&!!U.agmin.f===full?U.agmin.v:null,min=man===null?full:man;return `<section class="agday today${full?' full':''}${min?' min':''}" data-drop="day:${td}"><header><h3>${full?I.check:''}Hoje</h3><span>${WDL[new Date().getDay()]}, ${dmS(td)}</span>${full?'<em class="agok">Tudo feito</em>':T.length&&min?`<em class="agcnt">${dn} de ${T.length}</em>`:''}<button type="button" class="ib sm agmin" data-agmin aria-expanded="${!min}" aria-label="${min?'Mostrar':'Minimizar'} as tarefas de hoje" title="${min?'Mostrar':'Minimizar'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button></header>${min?'':`<div class="list" data-empty="Nada planejado. Adicione acima ou puxe das sugestões.">${T.map(t=>agCard(t)).join('')}</div>`}</section>`})()}
+  ${(()=>{const full=T.length>0&&dn===T.length,man=U.agmin&&U.agmin.d===td&&!!U.agmin.f===full?U.agmin.v:null,min=man===null?full:man;return `<section class="agday today${full?' full':''}${min?' min':''}" data-drop="day:${td}"><header><h3>${full?I.check:''}Hoje</h3><span>${WDL[new Date().getDay()]}, ${dmS(td)}</span>${full?'<em class="agok">Tudo feito</em>':T.length&&min?`<em class="agcnt">${dn} de ${T.length}</em>`:''}<button type="button" class="ib sm agmin" data-agmin aria-expanded="${!min}" aria-label="${min?'Mostrar':'Minimizar'} as tarefas de hoje" title="${min?'Mostrar':'Minimizar'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button></header>${min?'':U.agk?agBoard(T):`<div class="list" data-empty="Nada planejado. Adicione acima ou puxe das sugestões.">${T.map(t=>agCard(t)).join('')}</div>`}</section>`})()}
   ${late.length?`<section class="agsec"><div class="agh"><h3>Ficaram para trás</h3><span class="n">${late.length}</span><button class="btn sm" data-agall>Trazer tudo para hoje</button></div><div class="list">${late.map(t=>agCard(t,{pl:1})).join('')}</div></section>`:''}
   ${sug.length?`<section class="agsec"><div class="agh"><h3>Sugestões</h3><span class="hint">Faça agora ou com prazo vencendo, ainda fora da agenda</span></div><div class="rows">${sug.map(t=>{const p=proj(t.p),d=dueInfo(t);return `<div class="sug" data-id="${esc(t.id)}"><div class="cb"><div class="ct">${esc(t.t)}</div><div class="meta">${p?tagP(p):''}${qOf(t)===1?'<span class="qb q1">Faça agora</span>':''}${d?`<span class="tag ${d.c}">${d.x}</span>`:''}</div></div><button class="btn sm" data-agto="${esc(t.id)}">${I.plus} Hoje</button></div>`}).join('')}</div></section>`:''}
   ${inb?`<p class="aginb">${inb} ${inb===1?'item':'itens'} na Entrada esperando decisão. <button class="lnk" data-view="entrada">Processar</button></p>`:''}${(n=>n?`<p class="aginb wnl">${n} ${n===1?'projeto sem':'projetos sem'} próxima ação. <button class="lnk" data-view="projetos">Ver</button></p>`:'')(stuckProjects().length)}`}
@@ -1436,13 +1458,13 @@ V.agenda=()=>{const at=['hoje','semana','tudo'].includes(U.at)?U.at:'hoje',A=S.t
   if(!agDay||!W.includes(agDay))agDay=W.includes(td)?td:W[0];const sel=agDay,T=A.filter(t=>t.pl===sel).sort(agSort),dn=T.filter(t=>t.c==='done').length,dl=sel===td?'hoje':sel===dstr(1)?'amanhã':WDL[parseD(sel).getDay()].toLowerCase();
   const strip=`<div class="wkstrip" role="tablist" aria-label="Dias da semana. Toque para ver; arraste uma tarefa até um dia para mudar.">${W.map(d=>{const L=A.filter(t=>t.pl===d),op=L.filter(t=>t.c!=='done').length;return `<button type="button" role="tab" aria-selected="${d===sel}" class="wd${d===sel?' on':''}${d===td?' today':''}${d<td?' past':''}" data-agd="${d}" data-drop="day:${d}" title="${WDL[parseD(d).getDay()]} ${dmS(d)}: ${op?op+(op===1?' tarefa aberta':' tarefas abertas'):L.length?'tudo feito':'livre'}"><small>${d===td?'hoje':WD[parseD(d).getDay()]}</small><b>${parseD(d).getDate()}</b><i>${op?op:L.length?I.check:''}</i></button>`}).join('')}</div>`;
   return seg+strip+
-  `<section class="agday one${sel===td?' today':''}${sel<td?' past':''}" data-drop="day:${sel}"><header><h3>${sel===td?'Hoje':WDL[parseD(sel).getDay()]}</h3><span>${dmS(sel)}</span>${T.length?`<span class="n">${dn}/${T.length} feitas</span>`:''}</header><div class="list" data-empty="${sel<td?'Nada registrado neste dia.':'Dia livre. Arraste uma tarefa até este dia na faixa acima.'}">${T.map(t=>agCard(t)).join('')}</div></section>`+
+  `<section class="agday one${sel===td?' today':''}${sel<td?' past':''}" data-drop="day:${sel}"><header><h3>${sel===td?'Hoje':WDL[parseD(sel).getDay()]}</h3><span>${dmS(sel)}</span>${T.length?`<span class="n">${dn}/${T.length} feitas</span>`:''}<span class="grow"></span>${agKT()}</header>${U.agk?agBoard(T):`<div class="list" data-empty="${sel<td?'Nada registrado neste dia.':'Dia livre. Arraste uma tarefa até este dia na faixa acima.'}">${T.map(t=>agCard(t)).join('')}</div>`}</section>`+
   (prev.length?`<section class="agsec"><div class="agh"><h3>De semanas anteriores</h3><span class="n">${prev.length}</span><button class="btn sm" data-agall>Trazer para hoje</button></div><div class="list">${prev.map(t=>agCard(t,{pl:1})).join('')}</div></section>`:'')}
  const L=A.filter(t=>t.c!=='done'&&t.c!=='hold').sort(agSort),hold=A.filter(t=>t.c==='hold').length,wk=L.filter(t=>t.pl&&t.pl>=W[0]&&t.pl<=W[6]).length,nd=L.filter(t=>!t.pl).length;
  const G=S.projects.filter(p=>L.some(t=>t.p===p.id)).sort((a,b)=>a.name.localeCompare(b.name,'pt')).map(p=>[p,L.filter(t=>t.p===p.id)]);const sp=L.filter(t=>!t.p||!proj(t.p));
  return seg+agComposer([['','Sem dia'],[td,'Hoje'],[dstr(1),'Amanhã']],'')+
  `<p class="agsum"><b>${L.length}</b> abertas · <b>${wk}</b> na agenda desta semana · <b>${nd}</b> sem dia${hold?` · ${hold} em standby`:''}${inb?` · <button class="lnk" data-view="entrada">${inb} na Entrada</button>`:''}</p>`+
- (L.length?G.map(([p,T])=>`<section class="agsec"><div class="agh"><i class="dot" style="--pc:${pc(p)}"></i><h3>${esc(p.name)}</h3><span class="n">${T.length}</span></div><div class="list">${T.map(t=>agCard(t,{pl:1})).join('')}</div></section>`).join('')+(sp.length?`<section class="agsec"><div class="agh"><h3>Sem projeto</h3><span class="n">${sp.length}</span></div><div class="list">${sp.map(t=>agCard(t,{pl:1})).join('')}</div></section>`:''):empty('Nada pendente','Adicione acima o que precisa fazer.'))};
+ (U.agk?`<section class="agday agall">${agBoard(L.concat(A.filter(t=>t.c==='done'&&+t.dn>Date.now()-7*864e5).sort((a,b)=>b.dn-a.dn).slice(0,15)))}</section>`:L.length?G.map(([p,T])=>`<section class="agsec"><div class="agh"><i class="dot" style="--pc:${pc(p)}"></i><h3>${esc(p.name)}</h3><span class="n">${T.length}</span></div><div class="list">${T.map(t=>agCard(t,{pl:1})).join('')}</div></section>`).join('')+(sp.length?`<section class="agsec"><div class="agh"><h3>Sem projeto</h3><span class="n">${sp.length}</span></div><div class="list">${sp.map(t=>agCard(t,{pl:1})).join('')}</div></section>`:''):empty('Nada pendente','Adicione acima o que precisa fazer.'))};
 const agSync=()=>{const last=agLast&&task(agLast),sb=!!(agSub&&last),f=$('#agF');if(!f)return;f.classList.toggle('sub',sb);const b=f.querySelector('[data-agsub]');if(b){b.hidden=!last;b.classList.toggle('on',sb);b.setAttribute('aria-pressed',sb)}const i=$('#agI');if(i)i.placeholder=sb?'Subtarefa de “'+last.t+'”':(i.dataset.ph||'O que você vai fazer?');const ch=$('.agd');if(ch)ch.hidden=sb};
 const agsfSync=f=>{const b=f.querySelector('[data-agsubl]');if(b){b.classList.toggle('on',agSubL);b.setAttribute('aria-pressed',agSubL)}const i=f.querySelector('input');if(i)i.placeholder=agSubL?'Item dentro da subtarefa':'Subtarefa e Enter'};
 function clSyncA(a){if(a[0])a[0].l=0;for(let i=0;i<a.length;i++){if(a[i].l)continue;const k=[];for(let j=i+1;j<a.length&&a[j].l;j++)k.push(a[j]);if(k.length)a[i].d=k.every(x=>x.d)}}
@@ -1708,7 +1730,7 @@ function render(){applyLook();if(!SM)ctxMenuClose();document.body.classList.togg
  $('#vt').innerHTML=v==='inicio'?(h=>h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')(new Date().getHours()):v==='revisao'?'Revisão<span class="hm"> semanal</span>':esc(VIEWS[v][0]);$('#vs').textContent=v==='revisao'?RVSUB[U.rv]||RVSUB.revisao:v==='agenda'||v==='inicio'?WDL[new Date().getDay()]+', '+new Date().toLocaleDateString('pt-BR',{day:'numeric',month:'long'}):VIEWS[v][1];
  $('#pfl').textContent=U.fp==='none'?'Sem projeto':isTag(U.fp)?'Área: '+U.fp.slice(4):p?p.name:'Todos os projetos';
  const pd=$('#pfd');pd.style.background=p?pc(p):'transparent';pd.style.borderColor=p?pc(p):isTag(U.fp)?'var(--hi)':'';pd.classList.toggle('tgi',isTag(U.fp));$('#pf').classList.toggle('all',!U.fp);
- $('#pf').hidden=v==='projetos'||v==='inicio'||v==='brain'||v==='projeto';document.body.classList.toggle('vproj',v==='projeto');document.body.classList.toggle('vcanal',v==='projeto'&&!!(proj(U.pid)||{}).sh&&U.ptab!=='quadro');if(v==='projeto'){const pp=proj(U.pid);if(pp){$('#vt').innerHTML=`<i class="vdot" style="background:${pc(pp)}"></i><span class="vnm">${esc(pp.name)}</span>`;$('#vs').textContent=(pp.sh?'Projeto compartilhado':'Projeto')+(ptags(pp).length?' · '+ptags(pp).join(', '):'')}}document.body.classList.toggle('vhome',v==='inicio');document.body.classList.toggle('vbrain',v==='brain');
+ $('#pf').hidden=v==='projetos'||v==='inicio'||v==='brain'||v==='projeto';document.body.classList.toggle('vproj',v==='projeto');document.body.classList.toggle('vcanal',v==='projeto'&&!!(proj(U.pid)||{}).sh&&U.ptab!=='quadro');if(v==='projeto'){const pp=proj(U.pid);if(pp){$('#vt').innerHTML=`<i class="vdot" style="background:${pc(pp)}"></i><span class="vnm">${esc(pp.name)}</span>`;$('#vs').textContent=(pp.sh?'Projeto compartilhado':'Projeto')+(ptags(pp).length?' · '+ptags(pp).join(', '):'')}}document.body.classList.toggle('vhome',v==='inicio');document.body.classList.toggle('vag',v==='agenda');document.body.classList.toggle('vbrain',v==='brain');
  const stk=stuckProjects().length,navs=Object.keys(VIEWS).filter(k=>k!=='inicio'&&k!=='brain'&&k!=='projeto').map(k=>[k,k==='revisao'?'Revisão':VIEWS[k][0],k==='entrada'&&inb?inb:k==='projetos'&&stk?stk:'']);
  $('#nav').innerHTML=navs.map(([k,l,n])=>`<button class="nv${k===v||(v==='projeto'&&k==='projetos')?' on':''}" data-view="${k}">${I[k]}<span>${k==='revisao'?'Revisão semanal':l}</span>${n?`<em class="hot${k==='projetos'?' wn':''}" title="${k==='projetos'?n+' sem próxima ação':''}">${n}</em>`:''}</button>`).join('');
  $('#tabs').innerHTML=navs.map(([k,l,n])=>`<button class="${k===v||(v==='projeto'&&k==='projetos')?'on':''}" data-view="${k}">${I[k]}${l}${n?`<em class="${k==='projetos'?'wn':''}">${n}</em>`:''}</button>`).join('');
@@ -1932,7 +1954,7 @@ function place(){if(!D||!D.on)return;D.ghost.style.transform=`translate(${D.x-D.
  const h=document.elementFromPoint(D.x,D.y),z=h&&h.closest('[data-drop]');
  if(D.over!==z){if(D.over)D.over.classList.remove('over');if(z)z.classList.add('over');D.over=z}
  const list=z&&z.querySelector('.list');if(!list)return;
- const wrapRow=!!list.closest('.tray');let before=null;
+ const wrapRow=!!list.closest('.tray')||list.matches('.vag .agday>.list,.vag .agsec>.list');let before=null;
  for(const c of list.querySelectorAll('.card')){if(c===D.el)continue;const r=c.getBoundingClientRect();
   if(wrapRow?(D.y<r.top||(D.y<=r.bottom&&D.x<r.left+r.width/2)):D.y<r.top+r.height/2){before=c;break}}
  if(D.el.parentNode!==list||D.el.nextElementSibling!==before)list.insertBefore(D.el,before)}
@@ -1944,9 +1966,10 @@ function endDrag(ok){const d=D;D=null;if(!d)return;clearTimeout(d.timer);cancelA
  const z=d.over;if(!ok||!z||!d.el.isConnected){render();return}
  const[kind,val]=z.dataset.drop.split(':'),ids=[...z.querySelectorAll('.list .card[data-id]')].map(c=>c.dataset.id);
  const t0=task(d.id);if(!t0){render();return}
- const msg=kind==='day'?(t0.pl!==val?'Agenda: '+dayLbl(val):''):kind==='col'?(colOf(t0)!==val?(val==='done'?'Concluída':'Movida para '+COLS.find(c=>c[0]===val)[1]):''):(qOf(t0)!==+val?(+val?'Prioridade: '+QS[+val-1].t:'Tirada da matriz'):'');
- commit(msg,()=>{const t=task(d.id);if(kind==='day'){t.pl=val}else if(kind==='col'){if(colOf(t)!==val)moveTo(t,val)}else{const k=+val;t.u=k?QS[k-1].u:null;t.i=k?QS[k-1].i:null}
-  ids.forEach((x,i)=>{const y=task(x);if(y){if(kind==='day')y.ao=i;else y.o=i}})});
+ const agg=t=>t.c==='done'?'done':t.c==='doing'?'doing':'todo';
+ const msg=kind==='acol'?(agg(t0)!==val?(val==='done'?'Concluída':'Movida para '+COLS.find(c=>c[0]===val)[1]):''):kind==='day'?(t0.pl!==val?'Agenda: '+dayLbl(val):''):kind==='col'?(colOf(t0)!==val?(val==='done'?'Concluída':'Movida para '+COLS.find(c=>c[0]===val)[1]):''):(qOf(t0)!==+val?(+val?'Prioridade: '+QS[+val-1].t:'Tirada da matriz'):'');
+ commit(msg,()=>{const t=task(d.id);if(kind==='acol'){if(agg(t)!==val)moveTo(t,val)}else if(kind==='day'){t.pl=val}else if(kind==='col'){if(colOf(t)!==val)moveTo(t,val)}else{const k=+val;t.u=k?QS[k-1].u:null;t.i=k?QS[k-1].i:null}
+  ids.forEach((x,i)=>{const y=task(x);if(y){if(kind==='day'||kind==='acol')y.ao=i;else y.o=i}})});
  const t1=task(d.id);if(kind==='col'&&val==='wait'&&t1&&!t1.who)openWho(d.id)}
 let whoId=null;
 function openWho(id){const t=task(id);if(!t)return;whoId=id;sheet(`<div class="sh-h"><h2>Delegado para quem?</h2><button class="ib" data-close aria-label="Fechar">${I.x}</button></div><p class="sub">${esc(t.t)}</p><form class="cap" id="whoF"><input id="whoI" autofocus placeholder="Nome da pessoa" autocomplete="off" aria-label="Nome da pessoa"><button class="btn pri">${I.check}<span>Salvar</span></button></form><div class="sh-f"><span class="grow"></span><button class="btn ghost" data-close>Pular</button></div>`,'who')}
@@ -1980,6 +2003,7 @@ document.addEventListener('click',e=>{const T=e.target,c=s=>T.closest(s);let el;
   if(a==='sub'){agMenu=null;agSubFor=id;agSubL=false;refocus=`.agsf[data-agsf="${id}"] input`;render();return}
   agMenu={id,mode:agMenu&&agMenu.mode===a?'':a};if(a==='proj')refocus=`.agpf input`;render();const f=$('.agpf input');if(f)f.select();return}
  if(el=c('[data-agp]')){const id=el.closest('[data-id]').dataset.id,t=task(id),pid=el.dataset.agp||null;agMenu=null;if(t)commit(pid?'Movida para '+proj(pid).name:'Tirada do projeto',()=>{t.p=pid});return}
+ if(c('[data-agk]')){U.agk=!U.agk;agMenu=null;saveU();render();return}
  if(el=c('[data-agur]')){const t=task(el.closest('[data-id]').dataset.id),k=+el.dataset.agur;if(t){const v=k&&t.ur!==k?k:0;commit(v?'Urgência '+URL3[v]:'Urgência tirada',()=>{t.ur=v})}return}
  if(el=c('[data-agpl]')){const id=el.closest('[data-id]').dataset.id,v=el.dataset.agpl;planTo(id,v==='x'?'':dstr(+v));return}
  if(el=c('.agdate')){const i=el.querySelector('input');try{i.showPicker&&i.showPicker()}catch(x){}return}
