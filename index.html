@@ -765,9 +765,9 @@ textarea{resize:vertical;line-height:1.45}
 .agf input{flex:1;min-height:54px!important;font-size:17px!important;background:var(--card)!important;box-shadow:var(--sh)}
 .agf .btn{min-height:54px}
 .agd{margin-top:12px;margin-bottom:28px}
-.agprog{display:flex;align-items:center;gap:8px 10px;margin:18px 2px 12px;font-size:15px;color:var(--mute);flex-wrap:wrap}
-.agprog b{font:600 18px var(--hf);color:var(--ink)}
-.agprog .bar{flex:1 1 160px;--pc:var(--acc);background:var(--line)}
+.agprog{display:flex;align-items:center;gap:6px 8px;margin:12px 2px 10px;font-size:13px;color:var(--mute);flex-wrap:wrap}
+.agprog b{font:600 14px var(--hf);color:var(--ink)}
+.agprog .bar{flex:1 1 120px;max-width:260px;height:4px;--pc:var(--acc);background:var(--line)}
 .agday{background:var(--col);border:1px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;transition:background .15s,border-color .15s}
 .agday.today{border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
 .agday header{display:flex;align-items:baseline;gap:8px;padding:2px 4px 2px}
@@ -2319,8 +2319,9 @@ async function fwStart(session){myUid=session.user.id;
    await sb.from('seed').delete().eq('id',1)}}catch(e){}}
  fwOpen()}
 function fwOpen(){document.body.classList.remove('locked');$('#gate').hidden=true;$('#gate').innerHTML='';render();if(!fwStarted){fwStarted=true;initSync();pTick()}}
-async function fwSignOut(){try{await sb.auth.signOut()}catch(e){}try{localStorage.removeItem(LS);localStorage.removeItem('foco.uid')}catch(e){}location.reload()}
-sb.auth.onAuthStateChange((ev,session)=>{if(ev==='SIGNED_IN'&&session&&!fwStarted&&session.user.id!==myUid)fwStart(session);if(ev==='SIGNED_OUT'&&fwStarted)location.reload()});
+let fwOut=false;
+async function fwSignOut(){fwOut=true;try{await sb.auth.signOut()}catch(e){}try{localStorage.removeItem(LS);localStorage.removeItem('foco.uid')}catch(e){}location.reload()}
+sb.auth.onAuthStateChange((ev,session)=>{if(ev==='SIGNED_IN'&&session&&!fwStarted&&session.user.id!==myUid)fwStart(session);if(ev==='SIGNED_OUT'&&fwStarted&&!fwOut)location.reload()});
 async function fwBoot(){document.body.classList.add('locked');const g=$('#gate');g.hidden=false;g.innerHTML=`<div class="gbox gload"><div class="glogo">${LOGO}<b>Foco</b></div><p class="gsub">Abrindo…</p></div>`;
  let session=null;try{({data:{session}}=await sb.auth.getSession())}catch(e){}
  if(session)fwStart(session);else showGate()}
@@ -2328,7 +2329,10 @@ async function fwBoot(){document.body.classList.add('locked');const g=$('#gate')
 /* --- conta e equipe --- */
 let TM=null,tmAdded=null;
 async function openConta(){TM=null;tmAdded=null;sheet(contaHTML(),'conta');if(ME&&ME.role==='admin'){const{data}=await sb.from('members').select('user_id,email,name,role,created_at').order('created_at');TM=data||[];if(SM==='conta')contaDraw()}}
-function contaDraw(){const s=$('.sheet'),sc=s?s.scrollTop:0;$('#sheet').innerHTML=contaHTML();if(s)s.scrollTop=sc}
+function contaDraw(reset){const s=$('.sheet'),sc=s?s.scrollTop:0,keep={},ae=document.activeElement,fid=ae&&ae.id;
+ if(!reset)['aNm','aPw','aAN','aAE','aAP','aAR'].forEach(id=>{const e=$('#'+id);if(e)keep[id]=e.value});
+ $('#sheet').innerHTML=contaHTML();Object.keys(keep).forEach(id=>{const e=$('#'+id);if(e)e.value=keep[id]});
+ if(fid&&!reset){const f=$('#'+fid);if(f&&f.focus)f.focus()}if(s)s.scrollTop=sc}
 function contaHTML(){const adm=ME&&ME.role==='admin';
  return `<div class="sh-h"><h2>Conta e equipe</h2><button class="ib" data-close aria-label="Fechar">${I.x}</button></div>
  <section class="acs"><h3>Minha conta</h3><p class="acme"><b>${esc(ME&&ME.name||'')}</b><span>${esc(ME&&ME.email||'')} · ${adm?'Administrador':'Equipe'}</span></p>
@@ -2346,7 +2350,7 @@ document.addEventListener('submit',async e=>{const f=e.target;if(!['aNmF','aPwF'
  if(f.id==='aNmF'){const n=$('#aNm').value.trim();if(!n)return;const{error}=await sb.from('members').update({name:n}).eq('user_id',myUid);if(error){toast('Não foi possível salvar.');return}ME.name=n;NM.delete(myUid);toast('Nome salvo');contaDraw();return}
  if(f.id==='aPwF'){const p=$('#aPw').value;if(p.length<8){toast('A senha precisa ter pelo menos 8 caracteres.');return}const{error}=await sb.auth.updateUser({password:p});if(error){toast(/same|different/i.test(error.message)?'Use uma senha diferente da atual.':'Não foi possível trocar a senha.');return}$('#aPw').value='';toast('Senha trocada');return}
  if(f.id==='aAddF'){const m={name:$('#aAN').value.trim(),email:$('#aAE').value.trim().toLowerCase(),password:$('#aAP').value,role:$('#aAR').value};const b=f.querySelector('button');b.disabled=true;b.textContent='Criando…';
-  const j=await team('add',m);if(j.error){toast(j.error);b.disabled=false;b.textContent='Adicionar pessoa';return}tmAdded=m;const{data}=await sb.from('members').select('user_id,email,name,role,created_at').order('created_at');TM=data||TM;contaDraw()}},true);
+  const j=await team('add',m);if(j.error){toast(j.error);b.disabled=false;b.textContent='Adicionar pessoa';return}tmAdded=m;const{data}=await sb.from('members').select('user_id,email,name,role,created_at').order('created_at');TM=data||TM;contaDraw(true)}},true);
 document.addEventListener('click',async e=>{const c=s=>e.target.closest&&e.target.closest(s);let el;
  if(c('[data-conta]')){e.preventDefault();openConta();return}
  if(c('[data-signout]')){fwSignOut();return}
