@@ -1004,6 +1004,17 @@ body.vag .agday>.list,body.vag .agsec>.list{grid-template-columns:repeat(auto-fi
 .swbg[data-side=l]{background:color-mix(in srgb,var(--c-doing) 55%,var(--line))}.swbg[data-side=r]{background:color-mix(in srgb,var(--c-done) 55%,var(--line))}
 .swbg.hit[data-side=l]{background:var(--c-doing)}.swbg.hit[data-side=r]{background:var(--c-done)}.swbg.hit span{opacity:1;transform:scale(1.06)}
 @media (prefers-reduced-motion:reduce){#view.vin,.ck span.pop,.ck span.pop svg path,.hck.pop,.hck.pop svg path{animation:none;stroke-dashoffset:0}}
+.ntf{display:grid;gap:8px;margin-bottom:18px;padding:12px;border:1px solid color-mix(in srgb,var(--acc) 40%,var(--line));border-radius:16px;background:color-mix(in srgb,var(--acc) 6%,var(--card))}
+.ntfh{display:flex;align-items:center;gap:10px}.ntfh h3{flex:1;display:flex;align-items:center;gap:8px;font-size:16px;margin:0}.ntfh h3 svg{width:18px;height:18px;color:var(--mute)}
+.ntfh em{font-style:normal;font-size:12px;font-weight:700;background:var(--acc);color:var(--onacc);border-radius:99px;padding:1px 8px}
+.ntl{display:grid;gap:6px}
+.ntr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--pc);border-radius:12px;background:var(--card);color:var(--ink)}
+.ntr:hover{border-color:var(--mute);border-left-color:var(--pc)}
+.ntr>span{flex:1;min-width:0;display:grid;gap:2px}.ntr b{font-weight:500;font-size:14.5px}.ntr b i{font-style:normal;font-weight:700}
+.ntr small{color:var(--mute);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ntr>svg{width:16px;height:16px;color:var(--mute);flex:none}
+.nti{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-style:normal;font-weight:800;color:var(--ink)}.nti svg{width:16px;height:16px}
+.ntr.k-ment .nti{background:var(--acc);color:var(--onacc)}
 .fxcv{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999;display:none}
 .tabs,.fab{display:none}
 
@@ -1266,7 +1277,7 @@ function seed(){
 function norm(s){s=s&&typeof s==='object'?s:{};const r=s.review&&typeof s.review==='object'?s.review:{};
  const ck=COLS.map(c=>c[0]),co=[...new Set((Array.isArray(s.colOrder)?s.colOrder:[]).filter(k=>ck.includes(k)))];ck.forEach(k=>{if(!co.includes(k))co.push(k)});
  const W0=monday(0),okD=x=>/^\d{4}-\d{2}-\d{2}$/.test(x||'');
- return{v:1,updated:+s.updated||0,sample:!!s.sample,look:normLook(s.look),colOrder:co,goals:(Array.isArray(s.goals)?s.goals:[]).filter(g=>g&&g.id).map(g=>({id:String(g.id),t:String(g.t||'Meta'),n:String(g.n||''),s:String(g.s||''),a:String(g.a||''),r:String(g.r||(g.n||'')),mu:String(g.mu||''),mt:Math.max(0,+g.mt||0),mc:Math.max(0,+g.mc||0),dl:okD(g.dl)?g.dl:addDays(okD(g.wk)?g.wk:W0,6),wk:okD(g.wk)?g.wk:W0,tags:TAGS.filter(t=>Array.isArray(g.tags)&&g.tags.includes(t)),projects:(Array.isArray(g.projects)?g.projects:[]).map(String),cl:(Array.isArray(g.cl)?g.cl:[]).filter(x=>x&&String(x.t||'').trim()).map((x,i)=>({id:String(x.id||uid()),t:String(x.t),d:!!x.d,l:i&&x.l?1:0})),done:!!g.done,cr:+g.cr||0})),hord:(a=>{a=Array.isArray(a)?[...new Set(a.filter(k=>k==='cal'||k==='hab'||k==='brain'))]:[];['cal','hab','brain'].forEach(k=>{if(!a.includes(k))a.push(k)});return a})(s.hord),ctxs:(a=>{a=Array.isArray(a)?[...new Set(a.map(x=>String(x||'').trim().slice(0,30)).filter(x=>x.length>1))]:null;return a&&a.length?a:CTX.slice()})(s.ctxs),brains:(Array.isArray(s.brains)?s.brains:[]).filter(b=>b&&b.id).map(b=>({id:String(b.id),t:String(b.t||'').slice(0,140),body:String(b.body||'').slice(0,60000),p:b.p?String(b.p):null,links:(Array.isArray(b.links)?b.links:[]).filter(l=>l&&(l.k==='p'||l.k==='t')&&l.id).map(l=>({k:l.k,id:String(l.id)})),cr:+b.cr||Date.now(),up:+b.up||+b.cr||Date.now(),ib:b.ib?String(b.ib):''})),habits:Array.isArray(s.habits)?s.habits.filter(h=>h&&h.id).map(h=>({id:String(h.id),t:String(h.t||'Hábito').slice(0,80)})):HABD.map(([id,t])=>({id,t})),hlog:(o=>{const x={};if(o&&typeof o==='object')Object.keys(o).forEach(k=>{if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&Array.isArray(o[k])){const a=[...new Set(o[k].map(String))];if(a.length)x[k]=a}});return x})(s.hlog),review:{last:+r.last||0,checks:{...(r.checks&&typeof r.checks==='object'?r.checks:{})},wk:typeof r.wk==='string'?r.wk:(+r.last?wkOf(+r.last):''),hist:Array.isArray(r.hist)?r.hist.filter(h=>h&&+h.at).slice(0,52).map(h=>({at:+h.at,n:h.n==null?null:+h.n})):(+r.last?[{at:+r.last,n:null}]:[])},
+ return{v:1,updated:+s.updated||0,sample:!!s.sample,look:normLook(s.look),colOrder:co,goals:(Array.isArray(s.goals)?s.goals:[]).filter(g=>g&&g.id).map(g=>({id:String(g.id),t:String(g.t||'Meta'),n:String(g.n||''),s:String(g.s||''),a:String(g.a||''),r:String(g.r||(g.n||'')),mu:String(g.mu||''),mt:Math.max(0,+g.mt||0),mc:Math.max(0,+g.mc||0),dl:okD(g.dl)?g.dl:addDays(okD(g.wk)?g.wk:W0,6),wk:okD(g.wk)?g.wk:W0,tags:TAGS.filter(t=>Array.isArray(g.tags)&&g.tags.includes(t)),projects:(Array.isArray(g.projects)?g.projects:[]).map(String),cl:(Array.isArray(g.cl)?g.cl:[]).filter(x=>x&&String(x.t||'').trim()).map((x,i)=>({id:String(x.id||uid()),t:String(x.t),d:!!x.d,l:i&&x.l?1:0})),done:!!g.done,cr:+g.cr||0})),hord:(a=>{a=Array.isArray(a)?[...new Set(a.filter(k=>k==='cal'||k==='hab'||k==='brain'))]:[];['cal','hab','brain'].forEach(k=>{if(!a.includes(k))a.push(k)});return a})(s.hord),ctxs:(a=>{a=Array.isArray(a)?[...new Set(a.map(x=>String(x||'').trim().slice(0,30)).filter(x=>x.length>1))]:null;return a&&a.length?a:CTX.slice()})(s.ctxs),brains:(Array.isArray(s.brains)?s.brains:[]).filter(b=>b&&b.id).map(b=>({id:String(b.id),t:String(b.t||'').slice(0,140),body:String(b.body||'').slice(0,60000),p:b.p?String(b.p):null,links:(Array.isArray(b.links)?b.links:[]).filter(l=>l&&(l.k==='p'||l.k==='t')&&l.id).map(l=>({k:l.k,id:String(l.id)})),cr:+b.cr||Date.now(),up:+b.up||+b.cr||Date.now(),ib:b.ib?String(b.ib):''})),seen:(o=>{const x={};if(o&&typeof o==='object')Object.keys(o).slice(0,500).forEach(k=>{const v=+o[k];if(v>0)x[String(k).slice(0,64)]=v});return x})(s.seen),habits:Array.isArray(s.habits)?s.habits.filter(h=>h&&h.id).map(h=>({id:String(h.id),t:String(h.t||'Hábito').slice(0,80)})):HABD.map(([id,t])=>({id,t})),hlog:(o=>{const x={};if(o&&typeof o==='object')Object.keys(o).forEach(k=>{if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&Array.isArray(o[k])){const a=[...new Set(o[k].map(String))];if(a.length)x[k]=a}});return x})(s.hlog),review:{last:+r.last||0,checks:{...(r.checks&&typeof r.checks==='object'?r.checks:{})},wk:typeof r.wk==='string'?r.wk:(+r.last?wkOf(+r.last):''),hist:Array.isArray(r.hist)?r.hist.filter(h=>h&&+h.at).slice(0,52).map(h=>({at:+h.at,n:h.n==null?null:+h.n})):(+r.last?[{at:+r.last,n:null}]:[])},
   projects:(Array.isArray(s.projects)?s.projects:[]).filter(p=>p&&p.id).map(p=>({id:String(p.id),name:String(p.name||'Projeto'),outcome:String(p.outcome||''),color:String(p.color||PCOL[0]),tags:TAGS.filter(t=>Array.isArray(p.tags)&&p.tags.includes(t)),cr:+p.cr||0,files:lkN(p.files),notes:cmN(p.notes),sh:p.sh?1:0,by:p.by?String(p.by):'',dn:+p.dn||0})),
   tasks:(Array.isArray(s.tasks)?s.tasks:[]).filter(t=>t&&t.id).map(t=>({...mk(),...t,id:String(t.id),t:String(t.t||''),n:String(t.n||''),p:t.p?String(t.p):null,ctx:String(t.ctx||''),due:String(t.due||''),who:String(t.who||''),
    g:GL[t.g]?t.g:'next',c:['todo','doing','hold','done'].includes(t.c)?t.c:'todo',u:t.u==null?null:!!t.u,i:t.i==null?null:!!t.i,o:+t.o||0,ao:+t.ao||0,pl:/^\d{4}-\d{2}-\d{2}$/.test(t.pl||'')?t.pl:'',st:/^\d{4}-\d{2}-\d{2}$/.test(t.st||'')?t.st:'',lk:lkN(t.lk),cm:cmN(t.cm),fl:fiN(t.fl),gl:t.gl?String(t.gl):'',pm:+t.pm||0,ur:Math.min(3,Math.max(0,Math.round(+t.ur||0))),rl:Math.min(99,Math.max(0,Math.round(+t.rl||0))),w:(w=>{if(!w||typeof w!=='object')return null;const o={};W5.forEach(([k])=>{if(w[k]&&String(w[k]).trim())o[k]=String(w[k]).slice(0,500)});return Object.keys(o).length?o:null})(t.w),cr:+t.cr||Date.now(),dn:+t.dn||0,cl:(Array.isArray(t.cl)?t.cl:[]).filter(x=>x&&String(x.t||'').trim()).map((x,i)=>({id:String(x.id||uid()),t:String(x.t),d:!!x.d,l:i&&x.l?1:0}))}))}}
@@ -1288,6 +1299,7 @@ function save(){persistLocal();shFlush();if(ref){dirty=true;clearTimeout(wt);wt=
 /* projetos compartilhados: cada projeto em shared/<id>, cada tarefa dele em stasks/<id> */
 let sM=null,AS=null,DL=null,UN=null,chStick=true;const SHM=new Map(),SHMpend=new Set(),NM=new Map();
 let sP=null,sT=null,shOK=false,shState='off',myId='',shLP=false,shLT=false;const SHP=new Map(),SHT=new Map(),lastSh=new Map(),lastShT=new Map(),seenP=new Set(),seenT=new Set();
+const cjT=o=>cj({...o,mt:0,mb:''});
 const cj=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
 const normP=x=>{const r=norm({projects:[x],tasks:[]}).projects[0];return r?{...r,sh:1}:null};
 const normT=x=>norm({projects:[],tasks:[x]}).tasks[0]||null;
@@ -1300,10 +1312,10 @@ function shFlush(){if(!shOK)return;const PS=S.projects.filter(p=>p.sh),ids=new S
  PS.forEach(p=>{if(!p.by&&myId)p.by=myId;const o=normP(p);if(!o)return;const j=cj(o);if(lastSh.get(o.id)!==j){lastSh.set(o.id,j);SHP.set(o.id,o);shW(sP.doc(o.id).set(JSON.parse(JSON.stringify(o))))}});
  [...lastSh.keys()].forEach(id=>{if(!ids.has(id)){lastSh.delete(id);SHP.delete(id);seenP.delete(id);shW(sP.doc(id).delete())}});
  const TS=S.tasks.filter(t=>t.p&&ids.has(t.p)),tids=new Set(TS.map(t=>t.id));
- TS.forEach(t=>{const o=normT(t);if(!o)return;const j=cj(o);if(lastShT.get(o.id)!==j){lastShT.set(o.id,j);SHT.set(o.id,o);shW(sT.doc(o.id).set(JSON.parse(JSON.stringify(o))))}});
+ TS.forEach(t=>{const o=normT(t);if(!o)return;const j=cjT(o);if(lastShT.get(o.id)!==j){lastShT.set(o.id,j);t.mt=o.mt=Date.now();t.mb=o.mb=myId||'';SHT.set(o.id,o);shW(sT.doc(o.id).set(JSON.parse(JSON.stringify(o))))}});
  [...lastShT.keys()].forEach(id=>{if(!tids.has(id)){lastShT.delete(id);SHT.delete(id);seenT.delete(id);shW(sT.doc(id).delete())}})}
 function shSnap(kind,qs){const M=kind==='p'?SHP:SHT,L=kind==='p'?lastSh:lastShT,SEEN=kind==='p'?seenP:seenT,nf=kind==='p'?normP:normT;let ch=false;const got=new Set();
- ((qs&&qs.docs)||[]).forEach(d=>{let x=null;try{x=d.data()}catch(e){}if(!x||!x.id)return;const o=nf(x);if(!o)return;got.add(o.id);SEEN.add(o.id);const j=cj(o);if(L.get(o.id)!==j){L.set(o.id,j);ch=true}M.set(o.id,o)});
+ ((qs&&qs.docs)||[]).forEach(d=>{let x=null;try{x=d.data()}catch(e){}if(!x||!x.id)return;const o=nf(x);if(!o)return;got.add(o.id);SEEN.add(o.id);const j=kind==='p'?cj(o):cjT(o);if(L.get(o.id)!==j){L.set(o.id,j);ch=true}M.set(o.id,o)});
  [...M.keys()].forEach(id=>{if(!got.has(id)){M.delete(id);L.delete(id);ch=true}});
  if(kind==='p')shLP=true;else shLT=true;
  if(shLP&&shLT&&!shOK){shOK=true;shState='ok';ch=true}
@@ -1313,10 +1325,38 @@ async function initShared(db){try{sP=db.collection('shared');sT=db.collection('s
  shState='loading';const fail=()=>{shOK=false;shState='off';sP=sT=null};
  try{sP.onSnapshot(q=>shSnap('p',q),fail);sT.onSnapshot(q=>shSnap('t',q),fail)}catch(e){fail()}
  try{sM=db.collection('smsgs');sM.onSnapshot(q=>{const got=new Set();((q&&q.docs)||[]).forEach(d=>{let x=null;try{x=d.data()}catch(e){}if(!x||!x.id)return;const id=String(x.id);got.add(id);SHMpend.delete(id);SHM.set(id,{id,p:String(x.p||''),tx:String(x.tx||'').slice(0,4000),by:String(x.by||''),at:+x.at||0})});
-  [...SHM.keys()].forEach(k=>{if(!got.has(k)&&!SHMpend.has(k))SHM.delete(k)});if(U.view==='projeto'&&U.ptab==='canal')render()},()=>{sM=null})}catch(e){sM=null}}
+  [...SHM.keys()].forEach(k=>{if(!got.has(k)&&!SHMpend.has(k))SHM.delete(k)});render()},()=>{sM=null})}catch(e){sM=null}}
+
+/* ---------- avisos da equipe na Entrada ---------- */
+let myNm='',myNmBusy=false;
+async function ntMyName(){if(myNm||myNmBusy||!UN||!myId||typeof UN.profiles!=='function')return;myNmBusy=true;try{const ps=await UN.profiles([myId]);myNm=String((ps&&ps[myId]&&ps[myId].name)||'')}catch(e){}myNmBusy=false;if(myNm&&U.view==='entrada')render()}
+const ntTok=()=>{const n=nrm(myNm).replace(/@.*$/,'').trim();if(!n)return[];const w=n.split(/\s+/);return [...new Set([w[0],w.join(''),w.join('.'),w.join('_')])].filter(x=>x&&x.length>1)};
+const ntMent=(tx,tk)=>{const t=nrm(tx);if(/(^|[^\w@])@(todos|equipe|time|all)\b/.test(t))return true;return tk.some(k=>new RegExp('(^|[^\\w@])@'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\w])').test(t))};
+const ntShort=(x,n)=>{x=String(x||'').replace(/\s+/g,' ').trim();return x.length>n?x.slice(0,n-1)+'…':x};
+function ntList(){if(!shOK||!myId)return[];ntMyName();const sn=S.seen||{},tk=ntTok(),out=[];
+ S.projects.filter(p=>p.sh&&!p.dn).forEach(p=>{const seen=+sn[p.id]||0;
+  if(!(p.id in sn)&&p.by&&p.by!==myId)out.push({k:'share',p,at:+p.cr||0,by:p.by,tab:'canal'});
+  const M=[...SHM.values()].filter(m=>m.p===p.id&&m.by&&m.by!==myId&&m.at>seen).sort((a,b)=>b.at-a.at);
+  M.filter(m=>ntMent(m.tx,tk)).forEach(m=>out.push({k:'ment',p,at:m.at,by:m.by,tx:m.tx,tab:'canal'}));
+  const M2=M.filter(m=>!ntMent(m.tx,tk));if(M2.length)out.push({k:'msg',p,at:M2[0].at,by:M2[0].by,tx:M2[0].tx,n:M2.length,tab:'canal'});
+  const T=S.tasks.filter(t=>t.p===p.id&&t.mb&&t.mb!==myId&&+t.mt>seen).sort((a,b)=>b.mt-a.mt);
+  T.forEach(t=>(t.cm||[]).forEach(c=>{if(+c.at>seen&&ntMent(c.tx,tk))out.push({k:'ment',p,at:+c.at,by:t.mb,tx:c.tx,t,tab:'quadro'})}));
+  if(T.length)out.push({k:'upd',p,at:+T[0].mt,by:T[0].mb,T,tab:'quadro'})});
+ return out.sort((a,b)=>((b.k==='ment')-(a.k==='ment'))||b.at-a.at)}
+const ntCount=()=>{try{return ntList().length}catch(e){return 0}};
+function ntVerb(t){const nm=nameOf(t.mb);return t.c==='done'&&+t.dn>=+t.mt-5000?`${nm} concluiu “${ntShort(t.t,60)}”`:+t.mt-(+t.cr||0)<8000?`${nm} criou “${ntShort(t.t,60)}”`:`${nm} atualizou “${ntShort(t.t,60)}”`}
+function nfHTML(){const L=ntList();if(!L.length)return'';resolveNames(L.map(x=>x.by).concat(...L.filter(x=>x.T).map(x=>x.T.map(t=>t.mb))));
+ const row=it=>{const p=it.p,nm=nameOf(it.by);let b,sm;
+  if(it.k==='share'){b=`${esc(nm)} compartilhou <i>${esc(p.name)}</i> com você`;sm='Projeto da equipe'}
+  else if(it.k==='ment'){b=`${esc(nm)} mencionou você em <i>${esc(p.name)}</i>`;sm=(it.t?`Em “${esc(ntShort(it.t.t,40))}”: `:'')+esc(ntShort(it.tx,90))}
+  else if(it.k==='msg'){b=`${it.n===1?'Mensagem nova':it.n+' mensagens novas'} em <i>${esc(p.name)}</i>`;sm=`${esc(nm)}: ${esc(ntShort(it.tx,90))}`}
+  else{b=it.T.length===1?esc(ntVerb(it.T[0])):`${it.T.length} atualizações em <i>${esc(p.name)}</i>`;sm=it.T.length===1?`em ${esc(p.name)}`:it.T.slice(0,2).map(t=>esc(ntVerb(t))).join(' · ')+(it.T.length>2?' · …':'')}
+  return `<button class="ntr k-${it.k}" data-nto="${esc(p.id)}" data-tab="${it.tab}" style="--pc:${pc(p)}"><i class="nti">${it.k==='ment'?'@':it.k==='msg'?I.hash:it.k==='share'?I.people:I.check}</i><span><b>${b}</b><small>${sm} · ${ago(it.at)}</small></span>${I.next}</button>`};
+ return `<section class="ntf" aria-label="Avisos da equipe"><div class="ntfh"><h3>${I.people}<span>Da equipe</span><em>${L.length}</em></h3><button class="lnk" data-ntall>Marcar tudo como visto</button></div><div class="ntl">${L.map(row).join('')}</div></section>`}
+function ntSeen(pid){S.seen=S.seen||{};S.seen[pid]=Date.now();S.updated=Date.now();save()}
 function nameOf(id){if(!id)return 'Observação';if(id===myId)return 'Você';return NM.get(id)||'Alguém'}
 let nmBusy=false;async function resolveNames(ids){if(!UN||typeof UN.profiles!=='function'||nmBusy)return;const need=[...new Set(ids)].filter(i=>i&&i!==myId&&!NM.has(i));if(!need.length)return;nmBusy=true;
- try{const ps=await UN.profiles(need);need.forEach(i=>NM.set(i,(ps&&ps[i]&&ps[i].name)||'Alguém'))}catch(e){need.forEach(i=>NM.set(i,'Alguém'))}nmBusy=false;if(U.view==='projeto')render()}
+ try{const ps=await UN.profiles(need);need.forEach(i=>NM.set(i,(ps&&ps[i]&&ps[i].name)||'Alguém'))}catch(e){need.forEach(i=>NM.set(i,'Alguém'))}nmBusy=false;if(U.view==='projeto'||U.view==='entrada')render()}
 const avc=id=>{let h=0;for(const ch of String(id||'x'))h=(h*31+ch.charCodeAt(0))>>>0;return PCOL[h%PCOL.length]};
 const hm=ts=>new Date(ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
 const linkify=x=>x.replace(/https:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`);
@@ -1329,7 +1369,7 @@ function chHTML(p){if(!shOK||!sM)return `<div class="tlempty"><p><b>Conectando o
  M.forEach(m=>{const d=ymd(new Date(m.at));if(d!==ld){h+=`<div class="chday"><span>${d===dstr(0)?'Hoje':d===dstr(-1)?'Ontem':WDL[new Date(m.at).getDay()]+', '+dmS(d)}</span></div>`;ld=d;lb=null}
   const g=lb===m.by&&m.at-la<5*6e4;lb=m.by;la=m.at;const nm=nameOf(m.by),mine=!!m.by&&m.by===myId;
   h+=`<div class="chm${g?' grp':''}">${g?'<span class="chav e"></span>':`<span class="chav" style="--ac:${avc(m.by)}">${esc((nm[0]||'?').toUpperCase())}</span>`}<div class="chb">${g?'':`<div class="chh"><b>${esc(nm)}</b><time>${hm(m.at)}</time></div>`}<p>${linkify(esc(m.tx))}</p></div>${mine&&!m.old?`<button class="ib sm chx" data-chdel="${esc(m.id)}" aria-label="Apagar mensagem" title="Apagar">${I.x}</button>`:''}</div>`});
- return `<div class="chw"><div class="chl" id="chL">${h||`<div class="chempty"><span>${I.hash}</span><p><b>Canal de ${esc(p.name)}</b></p><p>Combine aqui o que for do projeto. Todos que têm acesso veem as mensagens.</p></div>`}</div><form class="chf" id="chF"><textarea id="chT" rows="1" placeholder="Mensagem para ${esc(p.name)}" aria-label="Mensagem"></textarea><button class="btn pri chs" aria-label="Enviar" title="Enviar">${I.send}</button></form></div>`}
+ return `<div class="chw"><div class="chl" id="chL">${h||`<div class="chempty"><span>${I.hash}</span><p><b>Canal de ${esc(p.name)}</b></p><p>Combine aqui o que for do projeto. Todos que têm acesso veem as mensagens.</p></div>`}</div><form class="chf" id="chF"><textarea id="chT" rows="1" placeholder="Mensagem para ${esc(p.name)} · use @nome para mencionar" aria-label="Mensagem"></textarea><button class="btn pri chs" aria-label="Enviar" title="Enviar">${I.send}</button></form></div>`}
 async function flush(){if(!ref||writing||!dirty)return;writing=true;dirty=false;setSync('saving');let retry=false;
  try{await ref.set(JSON.parse(JSON.stringify(personalOf(S))));setSync('ok')}
  catch(e){const c=e&&e.code;if(c==='unavailable'||c==='resource_exhausted'){retry=true;setSync('retry');setTimeout(()=>{dirty=true;flush()},1500+Math.random()*2000)}else{ref=null;setSync('err')}}
@@ -1506,7 +1546,7 @@ const open=p=>S.tasks.filter(t=>t.p===p&&t.c!=='done'&&t.g!=='some').length;
 /* ---------- telas ---------- */
 const V={};
 V.entrada=()=>{const L=S.tasks.filter(t=>t.g==='in'&&vis(t)).sort((a,b)=>a.cr-b.cr);
- return `<form class="cap" id="capF"><input id="capI" placeholder="O que está na sua cabeça?" autocomplete="off" enterkeyhint="send" aria-label="Capturar"><button class="btn pri">${I.plus}<span>Capturar</span></button></form>
+ return `${nfHTML()}<form class="cap" id="capF"><input id="capI" placeholder="O que está na sua cabeça?" autocomplete="off" enterkeyhint="send" aria-label="Capturar"><button class="btn pri">${I.plus}<span>Capturar</span></button></form>
  <div class="ibar"><p><b>${L.length}</b> ${L.length===1?'item para processar':'itens para processar'}</p>${L.length?'<button class="btn pri" data-proc="all">Processar tudo</button>':''}</div>
  ${L.length?`<div class="ilist">${L.map(t=>`<div class="irow" data-id="${esc(t.id)}"><div class="it"><div class="ct">${esc(t.t)}</div><span class="ago">${w2Tag(t)}${ago(t.cr)}${t.p&&proj(t.p)?' · '+esc(proj(t.p).name):''}</span></div><button class="btn sm" data-proc="${esc(t.id)}">Processar</button><button class="ib" data-del="${esc(t.id)}" aria-label="Excluir">${I.x}</button></div>`).join('')}</div>`:empty('Entrada vazia','Mente livre. Capture algo novo quando surgir.')}
  <ol class="flow"><li><b>Capture</b>Tudo o que surgir, sem filtrar</li><li><b>Esclareça</b>É acionável? Leva 2 minutos?</li><li><b>Organize</b>Projeto, contexto e prioridade</li><li><b>Revise</b>Toda semana, em Listas</li></ol>`};
@@ -1745,7 +1785,7 @@ const hPct=d=>{const H=S.habits;if(!H.length)return 0;const L=S.hlog[d]||[];retu
 const ring=(p,cls)=>{const C=97.39;return `<svg viewBox="0 0 36 36" class="${cls||''}" aria-hidden="true"><circle class="rb" cx="18" cy="18" r="15.5"/>${p>0?`<circle class="rf" cx="18" cy="18" r="15.5" transform="rotate(-90 18 18)" stroke-dasharray="${(Math.min(1,p)*C).toFixed(2)} 120"/>`:''}</svg>`};
 V.inicio=()=>{const td=dstr(0),day=hDay&&hDay<=td?hDay:td,H=S.habits,L=S.hlog[day]||[],dn=H.filter(h=>L.includes(h.id)).length,pd=H.length?dn/H.length:0;
  const inb=S.tasks.filter(t=>t.g==='in').length,tdN=S.tasks.filter(t=>t.pl===td&&t.c!=='done'&&t.g!=='in').length,doing=S.tasks.filter(t=>t.c==='doing'&&t.g!=='in').length,stk=stuckProjects().length,rvd=S.review.wk===monday(0);
- const tl=[['agenda','Agenda',tdN?tdN+(tdN===1?' tarefa':' tarefas')+' para hoje':'Nada para hoje','#3B82F6'],['entrada','Entrada',inb?inb+' para processar':'Tudo processado','#F59E0B'],['quadro','Quadro',doing+' fazendo','#8E4EC6'],['projetos','Projetos',stk?stk+' sem próxima ação':(n=>n+(n===1?' projeto':' projetos'))(S.projects.filter(p=>!p.dn).length),'#22A06B',stk?'wn':''],['revisao','Revisão<span class="hm"> semanal</span>',rvd?'Feita esta semana':'Pendente esta semana','#0EA5A4']];
+ const tl=[['agenda','Agenda',tdN?tdN+(tdN===1?' tarefa':' tarefas')+' para hoje':'Nada para hoje','#3B82F6'],['entrada','Entrada',(n=>inb||n?[inb?inb+' para processar':'',n?n+(n===1?' aviso da equipe':' avisos da equipe'):''].filter(Boolean).join(' · '):'Tudo processado')(ntCount()),'#F59E0B'],['quadro','Quadro',doing+' fazendo','#8E4EC6'],['projetos','Projetos',stk?stk+' sem próxima ação':(n=>n+(n===1?' projeto':' projetos'))(S.projects.filter(p=>!p.dn).length),'#22A06B',stk?'wn':''],['revisao','Revisão<span class="hm"> semanal</span>',rvd?'Feita esta semana':'Pendente esta semana','#0EA5A4']];
  const tiles=`<nav class="htiles" aria-label="Funções">${tl.map(([k,l,m,c,x])=>`<button class="htile" data-view="${k}" style="--tc:${c}"><span class="hti">${I[k]}</span><b>${l}</b><small class="${x||''}">${m}</small></button>`).join('')}</nav>`;
  const b=new Date();b.setDate(1);b.setMonth(b.getMonth()+hMon);const y=b.getFullYear(),m=b.getMonth(),off=(b.getDay()+6)%7,nd=new Date(y,m+1,0).getDate();
  let cells=['S','T','Q','Q','S','S','D'].map(w=>`<span class="wdh">${w}</span>`).join('')+'<span></span>'.repeat(off),sum=0,cnt=0,full=0;
@@ -1873,8 +1913,9 @@ function render(){applyLook();if(!SM)ctxMenuClose();document.body.classList.togg
  {const n=rollOver();if(n)setTimeout(()=>toast(n===1?'1 tarefa não concluída passou para hoje':n+' tarefas não concluídas passaram para hoje'),400)}
  {const n=bSweep();if(n)setTimeout(()=>toast(n===1?'Brainstorm sem projeto foi para a Entrada':n+' brainstorms sem projeto foram para a Entrada'),450)}
  const v=VIEWS[U.view]?U.view:'quadro';U.view=v;
+ if(v==='projeto'){const pp=proj(U.pid);if(pp&&pp.sh&&shOK&&ntList().some(x=>x.p.id===pp.id))ntSeen(pp.id)}
  if(U.fp&&U.fp!=='none'&&(isTag(U.fp)?!TAGS.includes(U.fp.slice(4)):!proj(U.fp)))U.fp=null;
- const p=fpProj()?proj(U.fp):null,inb=S.tasks.filter(t=>t.g==='in').length;
+ const p=fpProj()?proj(U.fp):null,inb=S.tasks.filter(t=>t.g==='in').length+ntCount();
  $('#vt').innerHTML=v==='inicio'?(h=>h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')(new Date().getHours()):v==='revisao'?'Revisão<span class="hm"> semanal</span>':esc(VIEWS[v][0]);$('#vs').textContent=v==='revisao'?RVSUB[U.rv]||RVSUB.revisao:v==='agenda'||v==='inicio'?WDL[new Date().getDay()]+', '+new Date().toLocaleDateString('pt-BR',{day:'numeric',month:'long'}):VIEWS[v][1];
  $('#pfl').textContent=U.fp==='none'?'Sem projeto':isTag(U.fp)?'Área: '+U.fp.slice(4):p?p.name:'Todos os projetos';
  const pd=$('#pfd');pd.style.background=p?pc(p):'transparent';pd.style.borderColor=p?pc(p):isTag(U.fp)?'var(--hi)':'';pd.classList.toggle('tgi',isTag(U.fp));$('#pf').classList.toggle('all',!U.fp);
@@ -2154,6 +2195,8 @@ document.addEventListener('click',e=>{const T=e.target,c=s=>T.closest(s);let el;
   if(a==='sub'){agMenu=null;agSubFor=id;agSubL=false;refocus=`.agsf[data-agsf="${id}"] input`;render();return}
   agMenu={id,mode:agMenu&&agMenu.mode===a?'':a};if(a==='proj')refocus=`.agpf input`;render();const f=$('.agpf input');if(f)f.select();return}
  if(el=c('[data-agp]')){const id=el.closest('[data-id]').dataset.id,t=task(id),pid=el.dataset.agp||null;agMenu=null;if(t)commit(pid?'Movida para '+proj(pid).name:'Tirada do projeto',()=>{t.p=pid});return}
+ if(el=c('[data-nto]')){const pid=el.dataset.nto;ntSeen(pid);U.pid=pid;U.ptab=el.dataset.tab||'canal';go('projeto');return}
+ if(c('[data-ntall]')){S.seen=S.seen||{};const now=Date.now();ntList().forEach(x=>{S.seen[x.p.id]=now});S.updated=now;save();render();return}
  if(el=c('[data-pshr]')){pShare(proj(el.dataset.pshr));return}
  if(el=c('[data-pshgo]')){const p=proj(el.dataset.pshgo);SM=null;closeSheet();pShareGo(p);return}
  if(el=c('[data-pdgo]')){const p=proj(el.dataset.pd),m=el.dataset.pdgo;SM=null;closeSheet();pDone(p,m);return}
@@ -2369,7 +2412,7 @@ setInterval(pTick,1000);
  document.addEventListener('touchmove',e=>{if(!SW)return;SW.dy=Math.max(0,e.touches[0].clientY-SW.y);SW.sh.style.transition='none';SW.sh.style.transform=`translateY(${SW.dy}px)`},{passive:true});
  document.addEventListener('touchend',()=>{if(!SW)return;const{sh,dy}=SW;SW=null;sh.style.transition='transform .2s ease';if(dy>110){sh.style.transform='translateY(100%)';setTimeout(()=>{closeSheet();sh.style.transform='';sh.style.transition=''},190)}else{sh.style.transform='';setTimeout(()=>{sh.style.transition=''},210)}});}
 if(!location.hash)history.replaceState(null,'','#'+U.view);
-const FOCO_BUILD='20261203210341';
+const FOCO_BUILD='20261203211447';
 /* ===================== Foco na web: Supabase (login, dados, arquivos) ===================== */
 const SB_URL='https://tsebpbfkaomqytqhsziq.supabase.co',SB_KEY='sb_publishable_FfR1ZmiP9abwhZrxIkMZ2g_2X2IklwI';
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'foco.auth'}});
