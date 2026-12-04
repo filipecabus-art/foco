@@ -2549,8 +2549,13 @@ setInterval(pTick,1000);
  [FINE,RM].forEach(q=>{try{q.addEventListener('change',sync)}catch(e){q.addListener&&q.addListener(sync)}});
  let ct=0;new MutationObserver(()=>{clearTimeout(ct);ct=setTimeout(()=>{if(!cv)return;const c=css();if(c.m!==col.m||c.a!==col.a){stop();build()}},120)}).observe(document.documentElement,{attributes:true,attributeFilter:['class','style']});
  sync()}catch(e){}})();
+/* teclado normal: o iPhone não sugere nomes de contatos nos campos de texto */
+{const SKIP=/^(email|password|file|date|time|datetime-local|month|week|checkbox|radio|color|range|hidden|number|submit|button)$/i;
+ const fix=el=>{const ty=(el.getAttribute('type')||'').toLowerCase();if(SKIP.test(ty)||el.hasAttribute('list'))return;const ac=el.getAttribute('autocomplete');if(ac&&ac!=='off')return;if(!ac)el.setAttribute('autocomplete','off');if(!el.getAttribute('name'))el.setAttribute('name','search_'+(el.id||'campo'))};
+ const scan=r=>{if(r.matches&&r.matches('input,textarea'))fix(r);if(r.querySelectorAll)r.querySelectorAll('input,textarea').forEach(fix)};
+ try{scan(document.body);new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)scan(n)}))).observe(document.body,{childList:true,subtree:true})}catch(e){}}
 if(!location.hash)history.replaceState(null,'','#'+U.view);
-const FOCO_BUILD='20261203223715';
+const FOCO_BUILD='20261203234439';
 /* ===================== Foco na web: Supabase (login, dados, arquivos) ===================== */
 const SB_URL='https://tsebpbfkaomqytqhsziq.supabase.co',SB_KEY='sb_publishable_FfR1ZmiP9abwhZrxIkMZ2g_2X2IklwI';
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'foco.auth'}});
