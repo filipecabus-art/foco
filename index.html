@@ -1160,7 +1160,13 @@ body.vag .agday>.list,body.vag .agsec>.list{grid-template-columns:repeat(auto-fi
 .rkdn summary{cursor:pointer;font:600 13px var(--hf);letter-spacing:.04em;text-transform:uppercase;color:var(--mute);padding:6px 0}.rkdn .rkls{margin-top:6px}
 .rklv{margin:-2px 0 14px;font-size:13.5px;color:var(--mute)}.rklv b{color:var(--rc)}
 .ptabs.sht{max-width:480px}
-@media(max-width:600px){.fgrid.three{grid-template-columns:minmax(0,1fr)}.ptac dl{grid-template-columns:minmax(0,1fr);gap:2px}.ptac dd{margin-bottom:8px}.rkv{min-width:0}.rkf .btn span{display:none}}
+/* datas no celular: campo cabe na coluna e atalhos numa linha */
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;line-height:24px;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left;min-height:24px}
+.fgrid>*{min-width:0}
+.quick.sm{flex-wrap:nowrap;gap:5px}
+.quick.sm button{flex:0 1 auto;min-width:0;min-height:30px;padding:0 9px;font-size:12.5px;white-space:nowrap}
+@media(max-width:600px){.quick.sm button{padding:0 8px;font-size:12px}.fgrid.three{grid-template-columns:minmax(0,1fr)}.ptac dl{grid-template-columns:minmax(0,1fr);gap:2px}.ptac dd{margin-bottom:8px}.rkv{min-width:0}.rkf .btn span{display:none}}
 /* Foco web: entrada, conta e equipe */
 body.locked .app,body.locked .fab,body.locked .tabs{display:none!important}
 #gate{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:var(--bg);padding:max(20px,env(safe-area-inset-top)) 20px 20px;overflow:auto}
@@ -1608,7 +1614,7 @@ V.listas=()=>{const A=S.tasks.filter(vis),td=dstr(0),wk=dstr(7);
  const byQ=(a,b)=>((qOf(a)||9)-(qOf(b)||9))||String(a.due||'9').localeCompare(String(b.due||'9'));
  let body='';
  if(U.lt==='next'){const g=[...ctxL(),...new Set(L.next.map(t=>t.ctx).filter(c=>c&&!ctxL().includes(c))),''];
-  body=g.map(c=>{const a=L.next.filter(t=>(t.ctx||'')===c).sort(byQ);return a.length?`<h3 class="gh">${c?esc(c):'Sem contexto'}<span>${a.length}</span></h3><div class="rows">${a.map(t=>row(t)).join('')}</div>`:''}).join('')||empty('Nenhuma próxima ação','Processe a Entrada para criar próximas ações.')}
+  const hc=L.next.some(t=>t.ctx);body=g.map(c=>{const a=L.next.filter(t=>(t.ctx||'')===c).sort(byQ);return a.length?`${hc?`<h3 class="gh">${c?esc(c):'Sem contexto'}<span>${a.length}</span></h3>`:''}<div class="rows">${a.map(t=>row(t)).join('')}</div>`:''}).join('')||empty('Nenhuma próxima ação','Processe a Entrada para criar próximas ações.')}
  else if(U.lt==='wait')body=L.wait.length?`<div class="rows">${L.wait.sort((a,b)=>a.cr-b.cr).map(t=>row(t,`<span class="tag">desde ${ago(t.cr).replace('há ','')}</span>`)).join('')}</div>`:empty('Ninguém te devendo','O que você delegar aparece aqui.');
  else if(U.lt==='agenda'){const a=L.agenda.sort((x,y)=>x.due<y.due?-1:1);const G=[['Atrasadas',t=>t.due<td],['Hoje',t=>t.due===td],['Próximos 7 dias',t=>t.due>td&&t.due<=wk],['Mais adiante',t=>t.due>wk]];
   body=G.map(([h,f])=>{const x=a.filter(f);return x.length?`<h3 class="gh">${h}<span>${x.length}</span></h3><div class="rows">${x.map(t=>row(t)).join('')}</div>`:''}).join('')||empty('Sem prazos','Tarefas com data aparecem aqui em ordem.')}
@@ -2042,8 +2048,8 @@ function openNew(x){tmLoad();E={...mk(x),_new:true};sheet(editHTML(),'edit')}
 const isShP=pid=>{const x=pid&&pid!=='__new'&&proj(pid);return !!(x&&x.sh)};
 function eMoreSum(o){const a=[],q=qOf(o),n=(o.fl||[]).length+(o.lk||[]).length;
  if(o.c&&o.c!=='todo'){const c=COLS.find(x=>x[0]===o.c);if(c)a.push(c[1])}
- if(q)a.push(QS[q-1].t);if(o.g&&o.g!=='next')a.push(GL[o.g]+(o.g==='wait'&&o.who?': '+o.who:''));if(o.ctx)a.push(o.ctx);
- if(o.st)a.push('Início '+dmS(o.st));if(o.gl&&goalOf(o.gl))a.push('Meta');if(o.w&&wCount(o.w))a.push('5W2H');if(n)a.push(n+(n===1?' anexo':' anexos'));
+ if(q)a.push(QS[q-1].t);if(o.g&&o.g!=='next')a.push(GL[o.g]+(o.g==='wait'&&o.who?': '+o.who:''));
+ if(o.gl&&goalOf(o.gl))a.push('Meta');if(o.w&&wCount(o.w))a.push('5W2H');if(n)a.push(n+(n===1?' anexo':' anexos'));
  return a.map(esc).join(' · ')}
 function editHTML(){const o=E,K='t:'+(o._new?'new':o._id),sh=isShP(o.p);return `<div class="sh-h"><h2>${o._new?'Nova tarefa':'Tarefa'}</h2><button class="ib" data-close aria-label="Fechar">${I.x}</button></div>
  <textarea id="eT" class="ttl-in" rows="2" placeholder="O que precisa ser feito?" ${o._new?'autofocus':''}>${esc(o.t)}</textarea>
@@ -2052,15 +2058,14 @@ function editHTML(){const o=E,K='t:'+(o._new?'new':o._id),sh=isShP(o.p);return `
  <div class="f"><span>Checklist <em id="clP"></em></span><div class="cl" id="clL"></div><form class="clf" id="clF"><button type="button" class="ib ind" data-clsub aria-pressed="false" aria-label="Adicionar como subtarefa" title="Subtarefa (Tab · Shift+Tab volta)" hidden>${I.sub}</button><input id="clI" placeholder="Adicionar item e Enter" autocomplete="off" enterkeyhint="enter" aria-label="Novo item do checklist"><button class="btn sm">${I.plus}<span>Adicionar</span></button></form></div>
  <div class="fgrid"><label class="f"><span>Projeto</span><select id="eP">${projOpts(o.p)}</select></label><label class="f"><span>Responsável</span><input id="eR" list="rpDL" value="${esc(o.rp||'')}" placeholder="Quem vai fazer" autocomplete="off"></label></div>${rpDL()}
  <label class="f" id="eNPb" hidden><span>Nome do novo projeto</span><input id="eNP" placeholder="Ex.: Reformar a cozinha"></label>
- <div class="fgrid two"><div class="f"><span>Prazo <small class="fh">quando vence</small></span><input type="date" id="eD" value="${esc(o.due)}" aria-label="Prazo (quando vence)"><div class="quick sm"><button type="button" data-due="0">Hoje</button><button type="button" data-due="7">+1 semana</button><button type="button" data-due="">Tirar</button></div></div><div class="f"><span>Na agenda <small class="fh">quando vou fazer</small></span><input type="date" id="eA" value="${esc(o.pl)}" aria-label="Dia na agenda (quando vou fazer)"><div class="quick sm"><button type="button" data-ea="0">Hoje</button><button type="button" data-ea="1">Amanhã</button><button type="button" data-ea="">Tirar</button></div></div></div>
+ <div class="fgrid two"><div class="f"><span>Prazo <small class="fh">quando vence</small></span><input type="date" id="eD" value="${esc(o.due)}" aria-label="Prazo (quando vence)"><div class="quick sm"><button type="button" data-due="0">Hoje</button><button type="button" data-due="7">+7 dias</button><button type="button" data-due="">Tirar</button></div></div><div class="f"><span>Na agenda <small class="fh">quando vou fazer</small></span><input type="date" id="eA" value="${esc(o.pl)}" aria-label="Dia na agenda (quando vou fazer)"><div class="quick sm"><button type="button" data-ea="0">Hoje</button><button type="button" data-ea="1">Amanhã</button><button type="button" data-ea="">Tirar</button></div></div></div>
  <div class="f"><span>Urgência</span><div class="seg urseg" data-grp="ur">${[0,1,2,3].map(k=>`<button type="button" data-set="ur" data-val="${k}" class="${k?'ur'+k:''}" aria-label="${k?URN[k]:'Sem urgência'}">${k?URL3[k]:'Nenhuma'}</button>`).join('')}</div></div>
  <details class="emore" id="eMore"${U.emore?' open':''}><summary><b>Mais opções</b><em id="eMoreS">${eMoreSum(o)}</em></summary><div class="emb">
  <div class="f"><span>Etapa no quadro</span><div class="seg" data-grp="c">${COLS.filter(x=>x[0]!=='wait').map(([k,l])=>`<button type="button" data-set="c" data-val="${k}">${l}</button>`).join('')}</div></div>
  <div class="f"><span>Prioridade (Eisenhower)</span>${qpick()}</div>
  <div class="f"><span>Lista do GTD</span><div class="seg" data-grp="g">${Object.keys(GL).map(k=>`<button type="button" data-set="g" data-val="${k}">${GL[k]}</button>`).join('')}</div></div>
  <label class="f" id="eWhoBox"><span>Aguardando quem?</span><input id="eW" value="${esc(o.who)}" placeholder="Nome da pessoa"></label>
- <div class="f"><span>Contexto</span>${ctxChips()}</div>
- <div class="fgrid two"><div class="f"><span>Início <small class="fh">quando começa</small></span><input type="date" id="eS" value="${esc(o.st||'')}" aria-label="Início (quando começa)"><div class="quick sm"><button type="button" data-est="0">Hoje</button><button type="button" data-est="1">Amanhã</button><button type="button" data-est="">Tirar</button></div></div><label class="f"><span>Meta da semana</span><select id="eG"><option value="">Nenhuma</option>${(S.goals||[]).filter(g=>g.id===o.gl||(!g.done&&g.wk>=monday(-1))).map(g=>`<option value="${esc(g.id)}"${g.id===o.gl?' selected':''}>${esc(g.t)}${g.wk>monday(0)?' (próxima semana)':g.wk<monday(0)?' (semana passada)':''}</option>`).join('')}</select></label></div>
+ <label class="f"><span>Meta da semana</span><select id="eG"><option value="">Nenhuma</option>${(S.goals||[]).filter(g=>g.id===o.gl||(!g.done&&g.wk>=monday(-1))).map(g=>`<option value="${esc(g.id)}"${g.id===o.gl?' selected':''}>${esc(g.t)}${g.wk>monday(0)?' (próxima semana)':g.wk<monday(0)?' (semana passada)':''}</option>`).join('')}</select></label>
  <div class="f"><span>Arquivos e links</span><div id="eFl">${fileRows(o.fl,K)}</div><div id="eLk">${flList((o.lk||[]).map(l=>({l,k:K})),true)}</div>
   <div class="efa"><button type="button" class="btn sm" data-eup${AS?'':' disabled'}>${I.clip}<span>Anexar arquivo</span></button><button type="button" class="btn sm ghost" data-elko>${I.lweb}<span>Adicionar link</span></button><span class="eups" id="eUpS" aria-live="polite"></span></div>
   <p class="fnote" id="eUpN"${AS?' hidden':''}>Anexar arquivos precisa de conexão com a internet.</p>
@@ -2074,7 +2079,7 @@ function applyEdit(){const o=E;E=null;if(!o)return;const val=id=>{const e=$('#'+
  const t=val('eT').trim(),np=val('eNP').trim();let p=val('eP')||null;
  const pendI=val('clI').trim(),cl=(o.cl||[]).concat(pendI?[{id:uid(),t:pendI,d:false,l:o._sub&&(o.cl||[]).length?1:0}]:[]).map(x=>({id:x.id,t:String(x.t).trim(),d:!!x.d,l:x.l?1:0})).filter(x=>x.t);if(cl[0])cl[0].l=0;
  const w=w2hRead('ew'),dueV=val('eD')||(w&&w.quando&&!o.due?w.quando:'');
- const upd={t:t||o.t,rp:val('eR').trim().slice(0,80),n:val('eN'),due:dueV,st:val('eS'),pl:val('eA'),gl:val('eG'),w,who:val('eW').trim(),g:o.g,u:o.u,i:o.i,ur:Math.min(3,Math.max(0,+o.ur||0)),ctx:o.ctx,cl};
+ const upd={t:t||o.t,rp:val('eR').trim().slice(0,80),n:val('eN'),due:dueV,st:o.st||'',pl:val('eA'),gl:val('eG'),w,who:val('eW').trim(),g:o.g,u:o.u,i:o.i,ur:Math.min(3,Math.max(0,+o.ur||0)),ctx:o.ctx,cl};
  if(o._new){if(!t)return;commit('Tarefa criada',()=>{if(p==='__new')p=np?newProj(np):null;const nt=mk({...upd,p,lk:o.lk||[],cm:o.cm||[],fl:o.fl||[]});setCol(nt,o.c);nt.g=o.g;nt.o=topO(o.c);S.tasks.push(nt)});return}
  const cur=task(o._id);if(!cur)return;
  commit('Tarefa salva',()=>{if(p==='__new')p=np?newProj(np):cur.p;const pl0=cur.pl;Object.assign(cur,upd,{p});if(cur.pl!==pl0)cur.rl=0;if(cur.c!==o.c){setCol(cur,o.c);cur.o=topO(o.c)}})}
@@ -2102,7 +2107,7 @@ function procHTML(){const t=task(P.q[P.i]),n=P.q.length,d=P.d;
    <div class="fgrid"><label class="f"><span>Projeto</span><select id="pP">${projOpts(d.p)}</select></label><label class="f"><span>Prazo</span><input type="date" id="pD" value="${esc(d.due)}"></label></div>
    <label class="f" id="pNPb" ${d.p==='__new'?'':'hidden'}><span>Nome do novo projeto</span><input id="pNP" value="${esc(d.np||'')}" placeholder="Ex.: Reformar a cozinha"></label>${quick()}
    <div class="f"><span>Adicionar à agenda <small class="fh">quando você vai fazer</small></span>${pagHTML(d.pl)}</div>
-   <div class="f"><span>Prioridade (Eisenhower)</span>${qpick()}</div><div class="f"><span>Contexto</span>${ctxChips()}</div>${w2hHTML('pw',d.w||Object.assign({},t.w||{},{oque:(t.w&&t.w.oque)||(d.t==null?t.t:d.t),quem:(t.w&&t.w.quem)||(d.g==='wait'?d.who:'')}),'Plano de ação 5W2H')}`+foot(`<button class="btn pri" data-pfin="org">${(d.g==='wait'?'Salvar em Aguardando':'Salvar')+(d.pl?(d.pl===dstr(0)?' na agenda de hoje':d.pl===dstr(1)?' na agenda de amanhã':' na agenda de '+dmS(d.pl)):'')}</button>`)};
+   <div class="f"><span>Prioridade (Eisenhower)</span>${qpick()}</div>${w2hHTML('pw',d.w||Object.assign({},t.w||{},{oque:(t.w&&t.w.oque)||(d.t==null?t.t:d.t),quem:(t.w&&t.w.quem)||(d.g==='wait'?d.who:'')}),'Plano de ação 5W2H')}`+foot(`<button class="btn pri" data-pfin="org">${(d.g==='wait'?'Salvar em Aguardando':'Salvar')+(d.pl?(d.pl===dstr(0)?' na agenda de hoje':d.pl===dstr(1)?' na agenda de amanhã':' na agenda de '+dmS(d.pl)):'')}</button>`)};
  const body=st[P.step]();
  return `<div class="sh-h"><h2>Processar${n>1?`<small>${P.i+1} de ${n}</small>`:''}</h2><button class="ib" data-close aria-label="Fechar">${I.x}</button></div><div class="pitem">${esc(t.t)}</div>${body}${P.step==='del'||P.step==='org'?'':foot()}`}
 function grabP(){if(!P)return;if($('#pw_box'))P.d.w=w2hRead('pw')||{};const d=P.d,v=id=>{const e=$('#'+id);return e?e.value:undefined};let x;
@@ -2496,7 +2501,7 @@ setInterval(pTick,1000);
  document.addEventListener('touchmove',e=>{if(!SW)return;SW.dy=Math.max(0,e.touches[0].clientY-SW.y);SW.sh.style.transition='none';SW.sh.style.transform=`translateY(${SW.dy}px)`},{passive:true});
  document.addEventListener('touchend',()=>{if(!SW)return;const{sh,dy}=SW;SW=null;sh.style.transition='transform .2s ease';if(dy>110){sh.style.transform='translateY(100%)';setTimeout(()=>{closeSheet();sh.style.transform='';sh.style.transition=''},190)}else{sh.style.transform='';setTimeout(()=>{sh.style.transition=''},210)}});}
 if(!location.hash)history.replaceState(null,'','#'+U.view);
-const FOCO_BUILD='20261203221051';
+const FOCO_BUILD='20261203222023';
 /* ===================== Foco na web: Supabase (login, dados, arquivos) ===================== */
 const SB_URL='https://tsebpbfkaomqytqhsziq.supabase.co',SB_KEY='sb_publishable_FfR1ZmiP9abwhZrxIkMZ2g_2X2IklwI';
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'foco.auth'}});
