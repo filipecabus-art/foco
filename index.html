@@ -1686,6 +1686,11 @@ const URL3=['','!','!!','!!!'],URN=['','Pouco urgente','Urgente','Muito urgente'
 const urTag=t=>t.ur?`<span class="tag ur ur${t.ur}" title="${URN[t.ur]}" aria-label="${URN[t.ur]}">${URL3[t.ur]}</span>`:'';
 function agCard(t,o={}){const p=proj(t.p),d=dueInfo(t),L=t.cl||[],m=agMenu&&agMenu.id===t.id;
  return `<div class="card ag${t.c==='done'?' done':''}${agNew===t.id?' new':''}${m?' menu':''}" data-id="${esc(t.id)}" tabindex="0"${p?` style="--bc:${pc(p)}"`:''}><button class="ck" data-act="done" aria-label="${t.c==='done'?'Reabrir':'Concluir'}"><span>${I.check}</span></button><div class="cb"><div class="ct">${esc(t.t)}</div><div class="meta">${urTag(t)}${rpTag(t)}${t.rl&&t.c!=='done'?`<span class="tag rl" title="Não foi concluída no dia planejado e passou para o dia seguinte">↻ Adiada${t.rl>1?' '+t.rl+'x':''}</span>`:''}${p?`<span class="pn" style="--tc:${pc(p)}">${esc(p.name)}</span>`:''}${o.pl?plTag(t):''}${t.g==='wait'?`<span class="tag w">${t.who?'Com '+esc(t.who):'Aguardando'}</span>`:''}${d?`<span class="tag ${d.c}">${d.c==='late'?d.x.replace('Atrasada','Prazo vencido'):'Prazo: '+d.x.toLowerCase()}</span>`:''}${L.length?clTag(t):''}${pmTag(t)}${t.gl&&goalOf(t.gl)?`<i class="gd" title="Meta: ${esc(goalOf(t.gl).t)}">${I.goal}</i>`:''}</div>${L.length?`<div class="agsubs">${(L.length>4&&!agOpen.has(t.id)?L.slice(0,3):L).map(x=>`<div class="ags${x.l?' l2':''}${x.d?' on':''}" data-sid="${esc(x.id)}"><button type="button" class="ckb" data-agst aria-label="${x.d?'Desmarcar':'Marcar'} subtarefa">${I.check}</button><span>${esc(x.t)}</span></div>`).join('')}${L.length>4?`<button type="button" class="agmore" data-agexp>${agOpen.has(t.id)?'Mostrar menos':'+ '+(L.length-3)+' subtarefas'}</button>`:''}</div>`:''}${agSubFor===t.id?`<form class="agsf" data-agsf="${esc(t.id)}"><button type="button" class="ib sm ind${agSubL?' on':''}" data-agsubl aria-pressed="${agSubL}" aria-label="Dentro da última subtarefa" title="Tab · Shift+Tab volta"${L.length?'':' hidden'}>${I.sub}</button><input placeholder="${agSubL?'Item dentro da subtarefa':'Subtarefa e Enter'}" autocomplete="off" enterkeyhint="enter" aria-label="Nova subtarefa"><button class="btn sm" aria-label="Adicionar subtarefa">${I.plus}</button></form>`:''}</div><button type="button" class="agm${m?' on':''}" data-agm aria-haspopup="menu" aria-expanded="${!!m}" aria-label="Opções: projeto, subtarefa, dia">${I.chev}</button>${m?agMenuHTML(t):''}</div>`}
+/* o menu da tarefa sempre cabe na tela: cria espaço embaixo e rola até ele */
+function agMenuFit(){const m=$('#view .card.menu .agmenu'),V=$('#view');if(!m||!V)return;
+ const tb=$('.tabs'),tbh=tb&&getComputedStyle(tb).display!=='none'?tb.getBoundingClientRect().height:0,r=m.getBoundingClientRect(),vr=V.getBoundingClientRect(),extra=Math.ceil(r.bottom-vr.bottom+16);
+ if(extra>0){const sp=document.createElement('div');sp.className='agspace';sp.setAttribute('aria-hidden','true');sp.style.height=extra+'px';V.appendChild(sp)}
+ const lim=innerHeight-tbh-12;if(r.bottom>lim){const tp=$('.top'),th=tp?tp.getBoundingClientRect().bottom:0,d=Math.min(r.bottom-lim,r.top-th-12);if(d>0)requestAnimationFrame(()=>scrollBy({top:d,behavior:'smooth'}))}}
 function agMenuHTML(t){const md=agMenu.mode,act=activeProjects();
  return `<div class="agmenu" role="menu"><button type="button" data-agact="proj" class="${md==='proj'?'on':''}">${I.plus}<span><b>Projeto</b><small>Criar um projeto a partir desta tarefa</small></span></button>${md==='proj'?`<form class="agpf" data-agpf="${esc(t.id)}"><input value="${esc(t.t)}" aria-label="Nome do novo projeto" autocomplete="off"><button class="btn sm pri">Criar</button></form>`:''}
  <button type="button" data-agact="sub">${I.plus}<span><b>Tarefa</b><small>Subtarefa logo abaixo desta</small></span></button>
@@ -2061,6 +2066,7 @@ function render(){applyLook();if(!SM)ctxMenuClose();document.body.classList.togg
  if(openAdd){const f=$(`.qadd[data-col="${openAdd}"] input`);if(f)f.focus({preventScroll:true})}
  if(refocus){const f=refocus.startsWith('.')?$(refocus):$('#'+refocus);refocus=null;if(f)f.focus({preventScroll:true})}
  if(sy0!=null&&Math.abs(scrollY-sy0)>1)scrollTo(0,sy0);
+ if(agMenu)agMenuFit();
  moPlay(mo,v);
  setSync(syncS);
 }
@@ -2635,7 +2641,7 @@ setInterval(pTick,1000);
  const scan=r=>{if(r.matches&&r.matches('input,textarea'))fix(r);if(r.querySelectorAll)r.querySelectorAll('input,textarea').forEach(fix)};
  try{scan(document.body);new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)scan(n)}))).observe(document.body,{childList:true,subtree:true})}catch(e){}}
 if(!location.hash)history.replaceState(null,'','#'+U.view);
-const FOCO_BUILD='20261209125918';
+const FOCO_BUILD='20261209205022';
 /* ===================== Foco na web: Supabase (login, dados, arquivos) ===================== */
 const SB_URL='https://tsebpbfkaomqytqhsziq.supabase.co',SB_KEY='sb_publishable_FfR1ZmiP9abwhZrxIkMZ2g_2X2IklwI';
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'foco.auth'}});
