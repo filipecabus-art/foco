@@ -1160,6 +1160,30 @@ body.vag .agday>.list,body.vag .agsec>.list{grid-template-columns:repeat(auto-fi
 .rkdn summary{cursor:pointer;font:600 13px var(--hf);letter-spacing:.04em;text-transform:uppercase;color:var(--mute);padding:6px 0}.rkdn .rkls{margin-top:6px}
 .rklv{margin:-2px 0 14px;font-size:13.5px;color:var(--mute)}.rklv b{color:var(--rc)}
 .ptabs.sht{max-width:480px}
+/* barra de áreas e novo projeto */
+.ptbar{display:flex;align-items:center;gap:10px;margin-bottom:16px}.ptbar .grow{flex:1}
+.ptopts{margin:-6px 0 16px}
+.ptxc{min-height:36px;padding:0 12px;border:1px solid var(--acc);border-radius:99px;font-size:14px;background:var(--acc);color:var(--onacc);font-weight:500;cursor:pointer}
+.ptbar>.ptnew{flex:none;min-height:36px}
+.ptxc{display:inline-flex;align-items:center;gap:4px}.ptxc svg{width:15px;height:15px;transition:transform .2s ease}.ptxc.open svg{transform:rotate(180deg)}
+/* menu do botão + */
+.fab svg{transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+.fab.open{z-index:86}.fab.open svg{transform:rotate(45deg)}
+.fabm{position:fixed;inset:0;z-index:85}
+.fabbg{position:absolute;inset:0;background:rgba(15,27,45,.32);opacity:0;transition:opacity .18s ease}
+.fabm.on .fabbg{opacity:1}
+.fabl{position:absolute;right:22px;bottom:calc(150px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.fabl button{display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;font:inherit;color:var(--ink);cursor:pointer;opacity:0;transform:translateY(12px) scale(.96);transition:opacity .16s ease calc(var(--i)*28ms),transform .24s cubic-bezier(.2,.8,.2,1) calc(var(--i)*28ms)}
+.fabm.on .fabl button{opacity:1;transform:none}
+.fabl span{background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);padding:9px 13px;border-radius:12px;font-weight:600;font-size:15px;max-width:min(62vw,300px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fabl i{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);color:var(--acc)}
+.fabl i svg{width:22px;height:22px}
+.fabl button:active i,.fabl button:active span{transform:scale(.96)}
+.ppk{display:grid;gap:8px}
+.ppk button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:13px 14px;border:1px solid var(--line);border-left:4px solid var(--pc);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.ppk button .dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--pc)}
+.ppk button b{flex:1;font-weight:600;font-size:15px;overflow-wrap:anywhere}.ppk .shb svg{width:16px;height:16px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){.fabl button,.fabbg,.fab svg{transition:none}}
 /* tocar e segurar para mudar cards de lugar */
 .pgrid>.pc,.ggrid>.gcard{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .pgrid>.pc.rlift,.ggrid>.gcard.rlift{position:relative;z-index:30;transition:none!important;box-shadow:0 24px 50px rgba(15,27,45,.22),0 0 0 2px var(--acc);cursor:grabbing}
@@ -1236,7 +1260,7 @@ body.locked .app,body.locked .fab,body.locked .tabs{display:none!important}
   </main>
 </div>
 <nav class="tabs" id="tabs" aria-label="Telas"></nav>
-<button class="fab" data-cap aria-label="Capturar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+<button class="fab" data-cap aria-label="Adicionar" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
 <div class="wrap" id="wrap" hidden><div class="back"></div><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheet"></div></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -1974,7 +1998,12 @@ async function fDown(f){if(!DL){toast('Download indisponível aqui. Abra o Foco 
 function eSecDraw(){if(!E)return;{const ms=$('#eMoreS');if(ms)ms.innerHTML=eMoreSum(E)}const k='t:'+(E._new?'new':E._id),a=$('#eLk'),b=$('#eCm'),fl=$('#eFl'),ub=$('[data-eup]');if(fl)fl.innerHTML=fileRows(E.fl,k);if(ub){ub.disabled=!AS;const n=$('#eUpN');if(n)n.hidden=!!AS}if(a)a.innerHTML=flList((E.lk||[]).map(l=>({l,k})),true);if(b)b.innerHTML=cmList((E.cm||[]).map(c=>({c,k})))}
 V.revisao=()=>{const rv=['revisao',...SUBV].includes(U.rv)?U.rv:'metas';U.rv=rv;
  return `<div class="seg lseg rvseg">${[['metas','Metas'],['revisao','Checklist'],['matriz','Matriz'],['listas','Listas']].map(([k,l])=>`<button data-rvt="${k}" class="${rv===k?'on':''}">${l}</button>`).join('')}</div>`+(rv==='metas'?V.metas():rv==='matriz'?V.matriz():rv==='listas'?V.listas():review())};
-V.projetos=()=>{const ut=usedTags(),ft=isTag(U.fp)?U.fp.slice(4):'',PS=S.projects.filter(p=>!p.dn&&(!ft||ptags(p).includes(ft))),stk=stuckProjects();return `${ut.length?`<div class="chips ptf"><button data-fp="" class="${ft?'':'on'}">Todas as áreas</button>${ut.map(tg=>`<button data-fp="tag:${tg}" class="${ft===tg?'on':''}">${tg} · ${S.projects.filter(p=>!p.dn&&ptags(p).includes(tg)).length}</button>`).join('')}</div>`:''}<div class="pgrid">${PS.filter(p=>!p.sh).map(p=>{const T=S.tasks.filter(t=>t.p===p.id&&t.g!=='some'&&t.g!=='in'),dn=T.filter(t=>t.c==='done').length,pct=T.length?Math.round(dn/T.length*100):0;
+let ptxOpen=false;
+function ptBar(ut,ft){const cnt=tg=>S.projects.filter(p=>!p.dn&&ptags(p).includes(tg)).length;
+ const tgl=ut.length?`<button data-ptx class="ptxc on${ptxOpen?' open':''}" aria-expanded="${ptxOpen}" title="${ptxOpen?'Esconder':'Mostrar'} as áreas">${ft?`${esc(ft)} · ${cnt(ft)}`:'Todas as áreas'}${I.chev}</button>`:'';
+ const opts=ut.length&&ptxOpen?`<div class="chips ptopts">${ft?'<button data-fp="" data-ptc>Todas as áreas</button>':''}${ut.map(tg=>`<button data-fp="tag:${tg}" data-ptc class="${ft===tg?'on':''}">${tg} · ${cnt(tg)}</button>`).join('')}</div>`:'';
+ return `<div class="ptbar">${tgl}<span class="grow"></span><button class="btn pri sm ptnew" data-pnew>${I.plus}<span>Novo projeto</span></button></div>${opts}`}
+V.projetos=()=>{const ut=usedTags(),ft=isTag(U.fp)?U.fp.slice(4):'',PS=S.projects.filter(p=>!p.dn&&(!ft||ptags(p).includes(ft))),stk=stuckProjects();return `${ptBar(ut,ft)}<div class="pgrid">${PS.filter(p=>!p.sh).map(p=>{const T=S.tasks.filter(t=>t.p===p.id&&t.g!=='some'&&t.g!=='in'),dn=T.filter(t=>t.c==='done').length,pct=T.length?Math.round(dn/T.length*100):0;
   const stuck=stk.some(x=>x.id===p.id);
   return `<article class="pc" data-pid="${esc(p.id)}" style="--pc:${pc(p)}" title="Abrir a página do projeto"><header><i class="dot"></i><h3>${esc(p.name)}</h3>${p.sh?`<span class="shb" title="Projeto compartilhado com a equipe">${I.people}</span>`:''}<button class="ib" data-pedit="${esc(p.id)}" aria-label="Editar projeto">${I.edit}</button></header>${stuck?(allDone(p)?`<button class="tag pdsug" data-pdone="${esc(p.id)}" title="Todas as tarefas foram feitas">${I.check}Tudo feito · Concluir projeto</button>`:`<button class="tag nxa" data-padd="${esc(p.id)}" title="Toque para criar a próxima ação">${I.plus}Próxima ação necessária</button>`):''}${ptags(p).length?`<div class="ptags">${ptags(p).map(t=>`<span class="ptag">${esc(t)}</span>`).join('')}</div>`:''}${p.outcome?`<p class="po">${esc(p.outcome)}</p>`:''}${p.ow?`<p class="pcow">${I.user}${esc(p.ow)}</p>`:''}<div class="bar"><span data-bk="pc:${esc(p.id)}" style="width:${pct}%"></span></div><p class="ps"><b><span data-cu="pc:${esc(p.id)}">${pct}</span>%</b> · ${T.filter(t=>t.c==='todo').length} a fazer · ${T.filter(t=>t.c==='doing').length} fazendo${(h=>h?` · ${h} em standby`:'')(T.filter(t=>t.c==='hold').length)} · ${dn} feitas</p>${(gs=>gs.length?`<p class="pgo">${I.goal}${gs.map(g=>`<button data-goal="${esc(g.id)}">${esc(g.t)}</button>`).join(', ')}</p>`:'')((S.goals||[]).filter(g=>!g.done&&g.projects.includes(p.id)))}<div class="pa"><button class="btn sm" data-popen="${esc(p.id)}">Abrir no quadro</button><button class="btn sm ghost" data-padd="${esc(p.id)}">${I.plus} Tarefa</button></div></article>`}).join('')}<button class="pnew" data-pnew>${I.plus}<span>Novo projeto</span></button></div>
  ${(SPs=>`<section class="shsec"><div class="shsh"><h3>${I.people}<span>Compartilhados</span></h3><button class="btn sm ghost" data-pnew="sh"${shOK?'':' disabled'}>${I.plus} Novo</button></div>${SPs.length?`<div class="pgrid shg">${SPs.map(p=>{const n=S.tasks.filter(t=>t.p===p.id&&t.c!=='done').length,nm=[...SHM.values()].filter(m=>m.p===p.id).length;return `<article class="pc shc" data-pid="${esc(p.id)}" style="--pc:${pc(p)}"><header><i class="dot"></i><h3>${esc(p.name)}</h3><button class="ib" data-pedit="${esc(p.id)}" aria-label="Editar projeto">${I.edit}</button></header>${stk.some(x=>x.id===p.id)?(allDone(p)?`<button class="tag pdsug" data-pdone="${esc(p.id)}" title="Todas as tarefas foram feitas">${I.check}Tudo feito · Concluir projeto</button>`:`<button class="tag nxa" data-padd="${esc(p.id)}" title="Toque para criar a próxima ação">${I.plus}Próxima ação necessária</button>`):''}${p.outcome?`<p class="po">${esc(p.outcome)}</p>`:''}<p class="ps">${n} ${n===1?'tarefa aberta':'tarefas abertas'}${nm?' · '+nm+(nm===1?' mensagem':' mensagens'):''}</p><div class="pa"><button class="btn sm" data-pgo="${esc(p.id)}" data-tab="canal">${I.hash} Canal</button><button class="btn sm ghost" data-pgo="${esc(p.id)}" data-tab="quadro">${I.quadro} Quadro</button></div></article>`}).join('')}</div>`:`<p class="hempty">${shOK?'Nenhum projeto compartilhado ainda. Use “Novo” para criar um projeto da equipe.':shState==='loading'?'Conectando…':'Conectando ao Foco… tente de novo em instantes.'}</p>`}</section>`)(PS.filter(p=>p.sh))}
@@ -2036,7 +2065,7 @@ function render(){applyLook();if(!SM)ctxMenuClose();document.body.classList.togg
  setSync(syncS);
 }
 function go(v){if(U.view==='brain'&&v!=='brain'){clearTimeout(bT);bSave();bPrune()}bMenuClose();if(v==='inicio'){hDay=null;hMon=0;hEdit=false}if(SUBV.includes(v)){U.rv=v;v='revisao'}else if(v==='revisao'&&!U.rv)U.rv='metas';dragAbort();const fb=$('.fab');if(fb)fb.classList.remove('hid');if(!VIEWS[v])v='agenda';U.view=v;openAdd=null;agDay=null;agMenu=null;agSubFor=null;saveU();if(location.hash!=='#'+v)location.hash=v;else render();window.scrollTo(0,0)}
-addEventListener('hashchange',()=>{let v=location.hash.slice(1);if(U.view==='brain'&&v!=='brain'&&brainOf(U.bid)){clearTimeout(bT);bSave();bPrune()}if(SUBV.includes(v)){U.rv=v;v='revisao';history.replaceState(null,'','#revisao')}if(VIEWS[v]){U.view=v;saveU()}render()});
+addEventListener('hashchange',()=>{if(FM)fabMenu(false)});addEventListener('hashchange',()=>{let v=location.hash.slice(1);if(U.view==='brain'&&v!=='brain'&&brainOf(U.bid)){clearTimeout(bT);bSave();bPrune()}if(SUBV.includes(v)){U.rv=v;v='revisao';history.replaceState(null,'','#revisao')}if(VIEWS[v]){U.view=v;saveU()}render()});
 
 /* ---------- folhas (modais) ---------- */
 function sheet(html,mode){SM=mode;$('#sheet').innerHTML=html;$('#wrap').hidden=false;document.body.classList.add('lock');markGroups();if(mode==='edit'||mode==='goal')clDraw();if(mode==='goal')gDraw();
@@ -2096,6 +2125,19 @@ function applyEdit(){const o=E;E=null;if(!o)return;const val=id=>{const e=$('#'+
  const cur=task(o._id);if(!cur)return;
  commit('Tarefa salva',()=>{if(p==='__new')p=np?newProj(np):cur.p;const pl0=cur.pl;Object.assign(cur,upd,{p});if(cur.pl!==pl0)cur.rl=0;if(cur.c!==o.c){setCol(cur,o.c);cur.o=topO(o.c)}})}
 
+/* menu do botão + (celular) */
+let FM=null;
+const fabDay=()=>U.view==='agenda'&&agDay&&agDay>=dstr(0)?agDay:dstr(0);
+const fabProj=()=>{const p=U.view==='projeto'?proj(U.pid):null;return p&&!p.dn?p:null};
+function fabMenu(open){const fab=$('.fab');if(open===undefined)open=!FM;
+ if(!open){if(FM){const m=FM;FM=null;m.classList.remove('on');setTimeout(()=>m.remove(),200)}if(fab){fab.classList.remove('open');fab.setAttribute('aria-expanded','false')}return}
+ if(FM)return;const pr=fabProj();
+ const it=[['goal','Meta da semana',I.goal],['proj','Projeto',I.projetos],['ptask',pr?'Tarefa em '+pr.name:'Tarefa em projeto',I.quadro],['ag',fabDay()===dstr(0)?'Tarefa na agenda de hoje':fabDay()===dstr(1)?'Tarefa na agenda de amanhã':'Tarefa na agenda de '+WD[parseD(fabDay()).getDay()].toLowerCase()+', '+dmS(fabDay()),I.agenda],['in','Tarefa avulsa na Entrada',I.entrada]];
+ FM=document.createElement('div');FM.className='fabm';
+ FM.innerHTML=`<div class="fabbg" data-fabx></div><div class="fabl" role="menu" aria-label="Adicionar">${it.map(([k,l,ic],i)=>`<button type="button" role="menuitem" data-fabo="${k}" style="--i:${it.length-1-i}"><span>${esc(l)}</span><i>${ic}</i></button>`).join('')}</div>`;
+ document.body.appendChild(FM);requestAnimationFrame(()=>{if(FM)FM.classList.add('on')});if(fab){fab.classList.add('open');fab.setAttribute('aria-expanded','true')}}
+function openPPick(){const L=S.projects.filter(p=>!p.dn);if(!L.length){openProj(null);return}
+ sheet(`<div class="sh-h"><h2>Tarefa em qual projeto?</h2><button class="ib" data-close aria-label="Fechar">${I.x}</button></div><div class="ppk">${L.map(p=>`<button type="button" data-ppk="${esc(p.id)}" style="--pc:${pc(p)}"><i class="dot"></i><b>${esc(p.name)}</b>${p.sh?`<span class="shb" title="Compartilhado">${I.people}</span>`:''}</button>`).join('')}</div>`,'ppick')}
 function openCap(){sheet(`<div class="sh-h"><h2>Capturar</h2><button class="ib" data-close aria-label="Fechar">${I.x}</button></div><p class="sub">Vai para a Entrada. Você decide depois o que fazer com isso.</p>
  <form class="cap" id="capS"><input id="capSI" autofocus placeholder="O que está na sua cabeça?" autocomplete="off" enterkeyhint="send" aria-label="Capturar"><button class="btn pri">${I.plus}<span>Adicionar</span></button></form>${w2hHTML('cw',null,'Plano de ação 5W2H para esta ideia')}<ul class="capl" id="capL"></ul>
  <div class="sh-f"><span class="grow"></span><button class="btn" data-close>Pronto</button></div>`,'cap')}
@@ -2396,7 +2438,8 @@ document.addEventListener('click',e=>{const T=e.target,c=s=>T.closest(s);let el;
  if(el=c('[data-pcol]')){if(PE){PE.color=el.dataset.pcol;$$('[data-pcol]').forEach(b=>b.classList.toggle('on',b===el))}return}
  if(el=c('[data-pdel]')){const pp=PE&&PE.id&&proj(PE.id);if(pp&&pp.sh&&!el.dataset.arm){el.dataset.arm=1;el.textContent='Excluir para todos? Toque de novo';setTimeout(()=>{if(el.isConnected){delete el.dataset.arm;el.textContent='Excluir projeto'}},4000);return}const id=PE&&PE.id;PE=null;closeSheet();if(id)commit('Projeto excluído (tarefas mantidas)',()=>{S.projects=S.projects.filter(p=>p.id!==id);S.tasks.forEach(t=>{if(t.p===id)t.p=null});(S.goals||[]).forEach(g=>{g.projects=g.projects.filter(x=>x!==id)});if(U.fp===id)U.fp=null});return}
  if(c('[data-doimp]')){try{const j=JSON.parse($('#imT').value);if(!Array.isArray(j.tasks)||!Array.isArray(j.projects))throw 0;closeSheet();commit('Backup importado',()=>{S=norm(j);S.sample=false;mergeShared()})}catch(x){$('#imE').textContent='Isso não parece um backup válido.'}return}
- if(el=c('[data-fp]')){U.fp=el.dataset.fp||null;saveU();if(SM==='fp')closeSheet();if(['projeto','inicio','brain'].includes(U.view)&&el.closest('#spl,#spa'))go('quadro');else render();return}
+ if(c('[data-ptx]')){ptxOpen=!ptxOpen;render();return}
+ if(el=c('[data-fp]')){U.fp=el.dataset.fp||null;if(el.hasAttribute('data-ptc'))ptxOpen=false;saveU();if(SM==='fp')closeSheet();if(['projeto','inicio','brain'].includes(U.view)&&el.closest('#spl,#spa'))go('quadro');else render();return}
  if(el=c('[data-sbt]')){U.sb=U.sb||{};U.sb[el.dataset.sbt]=!U.sb[el.dataset.sbt];saveU();render();return}
  if(el=c('[data-pnew]')){openProj(null,el.dataset.pnew==='sh');return}
  if(el=c('[data-pshare]')){if(!PE||el.disabled)return;if(PE.sh&&PE._was&&!PE._arm){PE._arm=1;el.classList.add('warn');el.querySelector('small').textContent='Ele sai de Compartilhados e some para as outras pessoas. Toque de novo para confirmar.';return}PE.sh=!PE.sh;PE._arm=0;el.classList.remove('warn');el.classList.toggle('on',PE.sh);el.setAttribute('aria-pressed',PE.sh);el.querySelector('small').textContent=shTxt(PE.sh);return}
@@ -2404,9 +2447,11 @@ document.addEventListener('click',e=>{const T=e.target,c=s=>T.closest(s);let el;
  if(el=c('[data-rvt]')){U.rv=el.dataset.rvt;saveU();window.scrollTo(0,0);render();return}
  if(el=c('[data-lt]')){U.lt=el.dataset.lt;if(U.view==='revisao')U.rv='listas';saveU();render();return}
  if(c('#pf')){openFilter();return}
- if(c('.fab')&&U.view==='revisao'&&U.rv==='metas'){openGoal(null);return}
- if(c('.fab')&&U.view==='agenda'&&$('#agI')){window.scrollTo({top:0,behavior:'smooth'});$('#agI').focus({preventScroll:true});return}
- if(c('[data-cap]')){openCap();return}
+ if(el=c('[data-cap]')){if(el.classList.contains('fab'))fabMenu();else openCap();return}
+ if(c('[data-fabx]')){fabMenu(false);return}
+ if(el=c('[data-fabo]')){const k=el.dataset.fabo,pr=fabProj();fabMenu(false);
+  if(k==='in')openCap();else if(k==='ag')openNew({g:'next',pl:fabDay()});else if(k==='ptask'){if(pr)openNew({p:pr.id,g:'next'});else openPPick()}else if(k==='proj')openProj(null);else if(k==='goal')openGoal(null);return}
+ if(el=c('[data-ppk]')){const id=el.dataset.ppk;closeSheet();openNew({p:id,g:'next'});return}
  if(el=c('[data-act="done"]')){if(supp)return;toggleDone(el.closest('[data-id]').dataset.id);return}
  if(el=c('[data-proc]')){const v=el.dataset.proc;openProc(v==='all'?S.tasks.filter(t=>t.g==='in'&&vis(t)).sort((a,b)=>a.cr-b.cr).map(t=>t.id):[v]);return}
  if(el=c('[data-del]')){const id=el.dataset.del;commit('Item excluído',()=>{S.tasks=S.tasks.filter(t=>t.id!==id)});return}
@@ -2466,7 +2511,7 @@ document.addEventListener('keydown',e=>{const typing=/INPUT|TEXTAREA|SELECT/.tes
  if(e.key==='Enter'&&e.target.matches&&e.target.matches('[data-cle]')){e.preventDefault();const n=$('#clI');if(n)n.focus();return}
  if(e.key==='Tab'&&!SM&&e.target.id==='agI'){const last=agLast&&task(agLast),sh=e.shiftKey;if(!last||(!sh&&agSub)||(sh&&!agSub))return;e.preventDefault();agSub=!sh;agSync();return}
  if(e.key==='Tab'&&!SM&&e.target.closest&&e.target.closest('.agsf')&&e.target.tagName==='INPUT'){const f=e.target.closest('.agsf'),t=task(f.dataset.agsf),sh=e.shiftKey;if(!t||!(t.cl||[]).length||(!sh&&agSubL)||(sh&&!agSubL))return;e.preventDefault();agSubL=!sh;agsfSync(f);return}
- if(e.key==='Escape'){if(SM){closeSheet();return}if(agMenu||agSubFor){agMenu=null;agSubFor=null;render();return}if(D&&D.on){endDrag(false);return}if(openAdd){openAdd=null;render();return}}
+ if(e.key==='Escape'){if(FM){fabMenu(false);return}if(SM){closeSheet();return}if(agMenu||agSubFor){agMenu=null;agSubFor=null;render();return}if(D&&D.on){endDrag(false);return}if(openAdd){openAdd=null;render();return}}
  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&!typing&&!SM){e.preventDefault();undo();return}
  if(e.altKey&&(e.key==='ArrowLeft'||e.key==='ArrowRight')&&e.target.matches('.kseg [data-key]')){e.preventDefault();const k=e.target.dataset.key,o=cols().map(c=>c[0]),i=o.indexOf(k),j=i+(e.key==='ArrowLeft'?-1:1);
   if(j<0||j>=o.length)return;o.splice(i,1);o.splice(j,0,k);refocus=`.kseg [data-key="${k}"]`;commit('Ordem das colunas salva',()=>{S.colOrder=o});return}
@@ -2590,7 +2635,7 @@ setInterval(pTick,1000);
  const scan=r=>{if(r.matches&&r.matches('input,textarea'))fix(r);if(r.querySelectorAll)r.querySelectorAll('input,textarea').forEach(fix)};
  try{scan(document.body);new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)scan(n)}))).observe(document.body,{childList:true,subtree:true})}catch(e){}}
 if(!location.hash)history.replaceState(null,'','#'+U.view);
-const FOCO_BUILD='20261203235959';
+const FOCO_BUILD='20261209125918';
 /* ===================== Foco na web: Supabase (login, dados, arquivos) ===================== */
 const SB_URL='https://tsebpbfkaomqytqhsziq.supabase.co',SB_KEY='sb_publishable_FfR1ZmiP9abwhZrxIkMZ2g_2X2IklwI';
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'foco.auth'}});
