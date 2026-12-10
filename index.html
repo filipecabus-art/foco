@@ -1160,6 +1160,8 @@ body.vag .agday>.list,body.vag .agsec>.list{grid-template-columns:repeat(auto-fi
 .rkdn summary{cursor:pointer;font:600 13px var(--hf);letter-spacing:.04em;text-transform:uppercase;color:var(--mute);padding:6px 0}.rkdn .rkls{margin-top:6px}
 .rklv{margin:-2px 0 14px;font-size:13.5px;color:var(--mute)}.rklv b{color:var(--rc)}
 .ptabs.sht{max-width:480px}
+/* papel Usuário (só uso pessoal): sem nada da equipe */
+body.solo #sgS,body.solo .shsec,body.solo .fsh,body.solo [data-pshr],body.solo [data-pnew="sh"]{display:none!important}
 /* barra de áreas e novo projeto */
 .ptbar{display:flex;align-items:center;gap:10px;margin-bottom:16px}.ptbar .grow{flex:1}
 .ptopts{margin:-6px 0 16px}
@@ -1232,6 +1234,7 @@ body.locked .app,body.locked .fab,body.locked .tabs{display:none!important}
 
 .gpw{position:relative;display:block}.gpw input{width:100%;padding-right:84px!important}
 .gpeye{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:32px;padding:0 10px;border:0;border-radius:8px;background:var(--soft);color:var(--ink);font-size:13px;font-weight:500}
+.acrl{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}.acrl select{width:auto;min-height:30px;padding:2px 8px;font-size:13px;border-radius:8px}
 
 </style>
 </head>
@@ -1402,7 +1405,8 @@ function shSnap(kind,qs){const M=kind==='p'?SHP:SHT,L=kind==='p'?lastSh:lastShT,
  if(kind==='p')shLP=true;else shLT=true;
  if(shLP&&shLT&&!shOK){shOK=true;shState='ok';ch=true}
  if(shOK&&ch){hist.length=0;mergeShared();persistLocal();render()}}
-async function initShared(db){try{sP=db.collection('shared');sT=db.collection('stasks')}catch(e){shState='off';return}
+const solo=()=>!!window.FOCO_SOLO;
+async function initShared(db){if(solo()){shState='off';return}try{sP=db.collection('shared');sT=db.collection('stasks')}catch(e){shState='off';return}
  S.projects.filter(p=>p.sh).forEach(p=>seenP.add(p.id));const cached=new Set(S.projects.filter(p=>p.sh).map(p=>p.id));S.tasks.filter(t=>t.p&&cached.has(t.p)).forEach(t=>seenT.add(t.id));
  shState='loading';const fail=()=>{shOK=false;shState='off';sP=sT=null};
  try{sP.onSnapshot(q=>shSnap('p',q),fail);sT.onSnapshot(q=>shSnap('t',q),fail)}catch(e){fail()}
@@ -2036,7 +2040,7 @@ function lookHTML(){const L=S.look;const seg=(k,opts)=>`<div class="seg">${opts.
  <div class="sh-f"><button class="btn ghost" data-lkreset>Restaurar padrão</button><span class="grow"></span><button class="btn pri" data-close>Pronto</button></div>`}
 function openLook(){sheet(lookHTML(),'look')}
 function setLook(fn){commit('',()=>{S.look=normLook(fn(JSON.parse(JSON.stringify(S.look||normLook()))))});applyLook();if(SM==='look'){const sc=$('.sheet').scrollTop;$('#sheet').innerHTML=lookHTML();$('.sheet').scrollTop=sc}}
-function render(){applyLook();if(!SM)ctxMenuClose();document.body.classList.toggle('sbc',!!U.sbc);if(D&&D.on&&Date.now()-(D.t||0)>8000)dragAbort();if((D&&D.on)||(TD&&TD.on)||(HD&&HD.on)||(RD&&RD.on)){pend=true;setTimeout(()=>{if(pend&&!(D&&D.on)&&!(TD&&TD.on)&&!(HD&&HD.on)&&!(RD&&RD.on))render()},300);return}pend=false;pOrdApply();
+function render(){applyLook();document.body.classList.toggle('solo',solo());if(!SM)ctxMenuClose();document.body.classList.toggle('sbc',!!U.sbc);if(D&&D.on&&Date.now()-(D.t||0)>8000)dragAbort();if((D&&D.on)||(TD&&TD.on)||(HD&&HD.on)||(RD&&RD.on)){pend=true;setTimeout(()=>{if(pend&&!(D&&D.on)&&!(TD&&TD.on)&&!(HD&&HD.on)&&!(RD&&RD.on))render()},300);return}pend=false;pOrdApply();
  {const n=rollOver();if(n)setTimeout(()=>toast(n===1?'1 tarefa não concluída passou para hoje':n+' tarefas não concluídas passaram para hoje'),400)}
  {const n=bSweep();if(n)setTimeout(()=>toast(n===1?'Brainstorm sem projeto foi para a Entrada':n+' brainstorms sem projeto foram para a Entrada'),450)}
  const v=VIEWS[U.view]?U.view:'quadro';U.view=v;
@@ -2195,7 +2199,7 @@ function openProj(id,sh,ta){const p=id?proj(id):null;tmLoad();PE=p?{...p,tags:[.
  ${taForm(PE.ta||{},!p||!!ta)}
  <div class="f"><span>Tags (área)</span><div class="chips">${TAGS.map(t=>`<button type="button" data-ptag="${t}" class="${PE.tags.includes(t)?'on':''}" aria-pressed="${PE.tags.includes(t)}">${t}</button>`).join('')}</div></div>
  <div class="f"><span>Cor (usada na borda das tarefas)</span><div class="sw">${PCOL.map(c=>`<button type="button" data-pcol="${c}" style="--c:${c}" aria-label="Cor ${c}" class="${c===PE.color?'on':''}"></button>`).join('')}<label class="swc" title="Escolher outra cor" aria-label="Outra cor"><input type="color" data-pcolc value="${hexOk(PE.color)?PE.color:PCOL[0]}"></label></div></div>
- <div class="f"><span>Compartilhamento</span><button type="button" class="shtg${PE.sh?' on':''}" data-pshare aria-pressed="${!!PE.sh}"${!shOK&&!PE.sh?' disabled':''}><i class="shsw"></i><span><b>Compartilhar com a equipe</b><small>${shTxt(PE.sh)}</small></span></button></div>
+ <div class="f fsh"><span>Compartilhamento</span><button type="button" class="shtg${PE.sh?' on':''}" data-pshare aria-pressed="${!!PE.sh}"${!shOK&&!PE.sh?' disabled':''}><i class="shsw"></i><span><b>Compartilhar com a equipe</b><small>${shTxt(PE.sh)}</small></span></button></div>
  <div class="sh-f">${p?'<button class="btn ghost danger" data-pdel>Excluir projeto</button>':''}<span class="grow"></span><button class="btn pri" data-close>${p?'Salvar':'Criar projeto'}</button></div>`,'pedit')}
 function taForm(o,op){const n=taCount(o),fld=(k,ta)=>{const [,l,ph]=TAF.find(x=>x[0]===k);return `<label class="f"><span>${l}</span>${ta?`<textarea id="ta_${k}" rows="2" placeholder="${esc(ph)}"${k==='pq'&&op&&n===0&&PE&&!PE._new?' autofocus':''}>${esc(o[k]||'')}</textarea>`:k==='pz'?`<input type="date" id="ta_pz" value="${esc(o.pz||'')}">`:`<input id="ta_${k}" value="${esc(o[k]||'')}" placeholder="${esc(ph)}" autocomplete="off"${k==='ap'?' list="rpDL"':''}>`}</label>`};
  return `<details class="ptad"${op?' open':''}><summary>${I.list}<b>Termo de abertura</b><em>${n?n+' de '+TAF.length+' preenchidos':'opcional'}</em></summary><div class="ptadb"><p class="fnote">Combina o porquê, os limites e quem decide antes de começar. Preencha só o que fizer sentido.</p>${fld('pq',1)}${fld('cs',1)}<div class="fgrid">${fld('in',1)}${fld('out',1)}</div><div class="fgrid three">${fld('pz')}${fld('or')}${fld('ap')}</div></div></details>`}
@@ -2641,11 +2645,13 @@ setInterval(pTick,1000);
  const scan=r=>{if(r.matches&&r.matches('input,textarea'))fix(r);if(r.querySelectorAll)r.querySelectorAll('input,textarea').forEach(fix)};
  try{scan(document.body);new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)scan(n)}))).observe(document.body,{childList:true,subtree:true})}catch(e){}}
 if(!location.hash)history.replaceState(null,'','#'+U.view);
-const FOCO_BUILD='20261209205022';
+const FOCO_BUILD='20261209225940';
 /* ===================== Foco na web: Supabase (login, dados, arquivos) ===================== */
 const SB_URL='https://tsebpbfkaomqytqhsziq.supabase.co',SB_KEY='sb_publishable_FfR1ZmiP9abwhZrxIkMZ2g_2X2IklwI';
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'foco.auth'}});
 let ME=null,myUid='',fwStarted=false;
+const RL={admin:'Administrador',member:'Equipe',user:'Usuário'};
+Object.defineProperty(window,'FOCO_SOLO',{configurable:true,get:()=>!!(ME&&ME.role==='user')});
 const isNet=e=>{const m=String((e&&(e.message||e.details))||e||'');return /fetch|network|Load failed|timeout|ECONN|Failed to/i.test(m)||(e&&(e.status===0||e.status>=500))};
 const fwErr=e=>({code:isNet(e)?'unavailable':'failed',message:String((e&&e.message)||e)});
 const safeName=n=>String(n||'arquivo').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w.\-]+/g,'_').replace(/_+/g,'_').slice(-120)||'arquivo';
@@ -2659,7 +2665,7 @@ function fwPersonal(){return{
     cb({exists:!!data,data:()=>data&&data.data,metadata:{hasPendingWrites:false,fromCache:false}})}finally{busy=false;if(again){again=false;load()}}};
   sb.channel('personal-'+myUid).on('postgres_changes',{event:'*',schema:'public',table:'personal',filter:'user_id=eq.'+myUid},()=>load()).subscribe(st=>{if(st==='SUBSCRIBED')load()});
   addEventListener('online',load);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});return()=>{}}}}
-function fwCol(name){const T={shared:'sprojects',stasks:'stasks',smsgs:'smsgs'}[name];
+function fwCol(name){if(window.FOCO_SOLO)throw new Error('Uso pessoal: sem projetos compartilhados');const T={shared:'sprojects',stasks:'stasks',smsgs:'smsgs'}[name];
  const toRow=o=>name==='smsgs'?{id:o.id,project_id:o.p,tx:String(o.tx||'').slice(0,4000),author:myUid,at:+o.at||Date.now()}:name==='stasks'?{id:o.id,project_id:o.p||null,data:o,updated_at:new Date().toISOString()}:{id:o.id,data:o,updated_at:new Date().toISOString()};
  const fromRow=r=>name==='smsgs'?{id:r.id,p:r.project_id,tx:r.tx,by:r.author||'',at:+r.at}:r.data;
  return{
@@ -2742,7 +2748,7 @@ async function fwStart(session){myUid=session.user.id;
   ME=me&&me.user_id===myUid?me:{user_id:myUid,email:session.user.email,name:'',role:'member'};fwOpen();
   sb.from('members').select('user_id,email,name,role').eq('user_id',myUid).maybeSingle().then(({data:m,error})=>{if(error)return;
    if(!m){fwOut=true;sb.auth.signOut().catch(()=>{}).finally(()=>{try{localStorage.removeItem(LS);localStorage.removeItem('foco.uid');localStorage.removeItem('foco.me')}catch(e){}location.reload()});return}
-   const ch=!ME||ME.role!==m.role||ME.name!==m.name;ME=m;try{localStorage.setItem('foco.me',JSON.stringify(m))}catch(e){}if(ch){if(SM==='conta')contaDraw();else render()}});return}
+   const ch=!ME||ME.role!==m.role||ME.name!==m.name,solo=ME&&((ME.role==='user')!==(m.role==='user'));ME=m;try{localStorage.setItem('foco.me',JSON.stringify(m))}catch(e){}if(solo){location.reload();return}try{localStorage.setItem('foco.me',JSON.stringify(m))}catch(e){}if(ch){if(SM==='conta')contaDraw();else render()}});return}
  const{data:m,error}=await sb.from('members').select('user_id,email,name,role').eq('user_id',myUid).maybeSingle();
  if(error&&isNet(error)){if(localStorage.getItem('foco.uid')===myUid){ME={user_id:myUid,email:session.user.email,name:'',role:'member'};fwOpen();return}showGate('Sem conexão. Tente de novo.');return}
  if(!m){await sb.auth.signOut();showGate('Esta conta não tem acesso ao Foco. Fale com o administrador.');return}
@@ -2770,16 +2776,18 @@ function contaDraw(reset){const s=$('.sheet'),sc=s?s.scrollTop:0,keep={},ae=docu
  if(fid&&!reset){const f=$('#'+fid);if(f&&f.focus)f.focus()}if(s)s.scrollTop=sc}
 function contaHTML(){const adm=ME&&ME.role==='admin';
  return `<div class="sh-h"><h2>Conta e equipe</h2><button class="ib" data-close aria-label="Fechar">${I.x}</button></div>
- <section class="acs"><h3>Minha conta</h3><p class="acme"><b>${esc(ME&&ME.name||'')}</b><span>${esc(ME&&ME.email||'')} · ${adm?'Administrador':'Equipe'}</span></p>
+ <section class="acs"><h3>Minha conta</h3><p class="acme"><b>${esc(ME&&ME.name||'')}</b><span>${esc(ME&&ME.email||'')} · ${RL[ME&&ME.role]||'Equipe'}</span></p>
  <form id="aNmF" class="acrow"><input id="aNm" value="${esc(ME&&ME.name||'')}" placeholder="Seu nome" aria-label="Seu nome" maxlength="80"><button class="btn sm">Salvar nome</button></form>
  <form id="aPwF" class="acrow"><input id="aPw" type="password" autocomplete="new-password" placeholder="Nova senha (mín. 8)" aria-label="Nova senha"><button class="btn sm">Trocar senha</button></form>
  <button class="btn ghost" data-signout>Sair do Foco</button></section>
  ${adm?`<section class="acs"><h3>Equipe</h3>
  ${tmAdded?`<div class="acok"><b>Conta criada.</b> Envie para ${esc(tmAdded.name)}:<pre id="acMsg">${esc(tmMsg(tmAdded))}</pre><button class="btn sm" data-accopy>Copiar mensagem</button></div>`:''}
- <form id="aAddF" class="acadd"><input id="aAN" placeholder="Nome" aria-label="Nome" maxlength="80"><input id="aAE" type="email" inputmode="email" placeholder="E-mail" aria-label="E-mail"><input id="aAP" value="${genPw()}" aria-label="Senha provisória" title="Senha provisória"><select id="aAR" aria-label="Papel"><option value="member">Equipe</option><option value="admin">Administrador</option></select><button class="btn pri sm">Adicionar pessoa</button></form>
- <p class="fnote">A senha provisória já vem sugerida. A pessoa pode trocar depois em Conta e equipe.</p>
- ${TM===null?'<p class="fnote">Carregando…</p>':`<div class="acl">${TM.map(m=>`<div class="acm"><span class="chav" style="--ac:${avc(m.user_id)}">${esc((m.name||m.email||'?')[0].toUpperCase())}</span><div class="acmi"><b>${esc(m.name||'—')}${m.user_id===myUid?' (você)':''}</b><small>${esc(m.email)} · ${m.role==='admin'?'Administrador':'Equipe'}</small>
-  ${m.user_id===myUid?'':`<div class="acma"><button class="lnk" data-acreset="${esc(m.user_id)}">Nova senha</button><button class="lnk" data-acrole="${esc(m.user_id)}" data-role="${m.role==='admin'?'member':'admin'}">${m.role==='admin'?'Tirar de administrador':'Tornar administrador'}</button><button class="lnk danger" data-acdel="${esc(m.user_id)}">Remover</button></div>`}</div></div>`).join('')}</div>`}</section>`:''}`}
+ <form id="aAddF" class="acadd"><input id="aAN" placeholder="Nome" aria-label="Nome" maxlength="80"><input id="aAE" type="email" inputmode="email" placeholder="E-mail" aria-label="E-mail"><input id="aAP" value="${genPw()}" aria-label="Senha provisória" title="Senha provisória"><select id="aAR" aria-label="Papel"><option value="member">Equipe</option><option value="user">Usuário (só uso pessoal)</option><option value="admin">Administrador</option></select><button class="btn pri sm">Adicionar pessoa</button></form>
+ <p class="fnote">A senha provisória já vem sugerida. A pessoa pode trocar depois em Conta e equipe. <b>Equipe</b> vê os projetos compartilhados; <b>Usuário</b> usa só o próprio Foco e não vê a equipe; <b>Administrador</b> também gerencia as pessoas.</p>
+ ${TM===null?'<p class="fnote">Carregando…</p>':`<div class="acl">${TM.map(m=>`<div class="acm"><span class="chav" style="--ac:${avc(m.user_id)}">${esc((m.name||m.email||'?')[0].toUpperCase())}</span><div class="acmi"><b>${esc(m.name||'—')}${m.user_id===myUid?' (você)':''}</b><small>${esc(m.email)} · ${RL[m.role]||'Equipe'}</small>
+  ${m.user_id===myUid?'':`<div class="acma"><button class="lnk" data-acreset="${esc(m.user_id)}">Nova senha</button><label class="acrl">Papel <select data-acrs="${esc(m.user_id)}" aria-label="Papel de ${esc(m.name||m.email)}">${['member','user','admin'].map(r=>`<option value="${r}"${m.role===r?' selected':''}>${RL[r]}</option>`).join('')}</select></label><button class="lnk danger" data-acdel="${esc(m.user_id)}">Remover</button></div>`}</div></div>`).join('')}</div>`}</section>`:''}`}
+document.addEventListener('change',async e=>{const el=e.target;if(!el.matches||!el.matches('[data-acrs]'))return;const id=el.dataset.acrs,role=el.value,m=(TM||[]).find(x=>x.user_id===id),was=m&&m.role;el.disabled=true;
+ const j=await team('role',{user_id:id,role});el.disabled=false;if(j.error){toast(j.error);if(m)el.value=was;return}if(m)m.role=role;toast((m&&m.name?m.name+' agora é ':'Papel: ')+RL[role]);contaDraw()});
 const tmMsg=m=>`Olá, ${m.name}! Seu acesso ao Foco da WGS:\n${location.origin+location.pathname}\nE-mail: ${m.email}\nSenha provisória: ${m.password}\nDepois de entrar, troque a senha em Conta e equipe.`;
 document.addEventListener('submit',async e=>{const f=e.target;if(!['aNmF','aPwF','aAddF'].includes(f.id))return;e.preventDefault();e.stopImmediatePropagation();
  if(f.id==='aNmF'){const n=$('#aNm').value.trim();if(!n)return;const{error}=await sb.from('members').update({name:n}).eq('user_id',myUid);if(error){toast('Não foi possível salvar.');return}ME.name=n;NM.delete(myUid);toast('Nome salvo');contaDraw();return}
