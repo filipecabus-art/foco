@@ -1478,7 +1478,8 @@ function chHTML(p){if(!shOK||!sM)return `<div class="tlempty"><p><b>Conectando o
   const g=lb===m.by&&m.at-la<5*6e4;lb=m.by;la=m.at;const nm=nameOf(m.by),mine=!!m.by&&m.by===myId;
   h+=`<div class="chm${g?' grp':''}">${g?'<span class="chav e"></span>':`<span class="chav" style="--ac:${avc(m.by)}">${esc((nm[0]||'?').toUpperCase())}</span>`}<div class="chb">${g?'':`<div class="chh"><b>${esc(nm)}</b><time>${hm(m.at)}</time></div>`}<p>${linkify(esc(m.tx))}</p></div>${mine&&!m.old?`<button class="ib sm chx" data-chdel="${esc(m.id)}" aria-label="Apagar mensagem" title="Apagar">${I.x}</button>`:''}</div>`});
  return `<div class="chw"><div class="chl" id="chL">${h||`<div class="chempty"><span>${I.hash}</span><p><b>Canal de ${esc(p.name)}</b></p><p>Combine aqui o que for do projeto. Todos que têm acesso veem as mensagens.</p></div>`}</div><form class="chf" id="chF"><textarea id="chT" rows="1" placeholder="Mensagem para ${esc(p.name)} · use @nome para mencionar" aria-label="Mensagem"></textarea><button class="btn pri chs" aria-label="Enviar" title="Enviar">${I.send}</button></form></div>`}
-async function flush(){if(!ref||writing||!dirty||!synced)return;writing=true;dirty=false;setSync('saving');let retry=false;
+const isDemo=x=>!!x&&((Array.isArray(x.projects)&&x.projects.some(p=>p&&((p.id==='p1'&&p.name==='Lançar site pessoal')||(p.id==='p2'&&p.name==='Viagem de fim de ano')||(p.id==='p3'&&p.name==='Inglês fluente'))))||(Array.isArray(x.goals)&&x.goals.some(g=>g&&g.id==='g1'&&g.t==='Colocar o site pessoal no ar')));let remoteReal=false;
+async function flush(){if(!ref||writing||!dirty||!synced)return;if(remoteReal&&isDemo(S)){dirty=false;return}writing=true;dirty=false;setSync('saving');let retry=false;
  try{await ref.set(JSON.parse(JSON.stringify(personalOf(S))));setSync('ok')}
  catch(e){const c=e&&e.code;if(c==='unavailable'||c==='resource_exhausted'){retry=true;setSync('retry');setTimeout(()=>{dirty=true;flush()},1500+Math.random()*2000)}else{ref=null;setSync('err')}}
  writing=false;if(dirty&&!retry)flush()}
@@ -1493,7 +1494,8 @@ async function initSync(){
  ref.onSnapshot(snap=>{const m=snap.metadata||{};if(m.hasPendingWrites)return;
   if(!snap.exists){if(!m.fromCache&&first){first=false;synced=true;clearTimeout(lt);dirty=true;flush()}return}
   const d=snap.data();if(!d||!Array.isArray(d.tasks)||!Array.isArray(d.projects))return;
-  if(+d.updated!==S.updated||(first&&seeded)){if(+d.updated>S.updated||(first&&(seeded||(S.sample&&!d.sample)))){S=norm(JSON.parse(JSON.stringify(d)));seeded=false;mergeShared();hist.length=0;persistLocal();render()}    else if(first&&!m.fromCache){synced=true;dirty=true;flush()}}   if(!m.fromCache){if(first){first=false;clearTimeout(lt)}if(!synced){synced=true;if(dirty)flush()}if(!writing&&!dirty)setSync('ok')}
+  const dReal=!isDemo(d)&&(d.tasks.length>0||d.projects.length>0);if(dReal)remoteReal=true;const lDemo=isDemo(S);
+  if(+d.updated!==S.updated||(first&&seeded)||(dReal&&lDemo)){if(+d.updated>S.updated||(dReal&&lDemo)||(first&&(seeded||(S.sample&&!d.sample)))){S=norm(JSON.parse(JSON.stringify(d)));seeded=false;mergeShared();hist.length=0;persistLocal();render()}    else if(first&&!m.fromCache){synced=true;dirty=true;flush()}}   if(!m.fromCache){if(first){first=false;clearTimeout(lt)}if(!synced){synced=true;if(dirty)flush()}if(!writing&&!dirty)setSync('ok')}
  },()=>{clearTimeout(lt);ref=null;setSync('err')});
 }
 
@@ -2692,7 +2694,7 @@ setInterval(pTick,1000);
  const scan=r=>{if(r.matches&&r.matches('input,textarea'))fix(r);if(r.querySelectorAll)r.querySelectorAll('input,textarea').forEach(fix)};
  try{scan(document.body);new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)scan(n)}))).observe(document.body,{childList:true,subtree:true})}catch(e){}}
 if(!location.hash)history.replaceState(null,'','#'+U.view);
-const FOCO_BUILD='20261213184324';
+const FOCO_BUILD='20261213191500';
 /* ===================== Foco na web: Supabase (login, dados, arquivos) ===================== */
 const SB_URL='https://tsebpbfkaomqytqhsziq.supabase.co',SB_KEY='sb_publishable_FfR1ZmiP9abwhZrxIkMZ2g_2X2IklwI';
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'foco.auth'}});
