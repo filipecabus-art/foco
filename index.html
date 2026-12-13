@@ -1389,7 +1389,7 @@ function norm(s){s=s&&typeof s==='object'?s:{};const r=s.review&&typeof s.review
   tasks:(Array.isArray(s.tasks)?s.tasks:[]).filter(t=>t&&t.id).map(t=>({...mk(),...t,id:String(t.id),t:String(t.t||''),n:String(t.n||''),p:t.p?String(t.p):null,ctx:String(t.ctx||''),due:String(t.due||''),who:String(t.who||''),rp:String(t.rp||'').trim().slice(0,80),
    g:GL[t.g]?t.g:'next',c:['todo','doing','hold','done'].includes(t.c)?t.c:'todo',u:t.u==null?null:!!t.u,i:t.i==null?null:!!t.i,o:+t.o||0,ao:+t.ao||0,pl:/^\d{4}-\d{2}-\d{2}$/.test(t.pl||'')?t.pl:'',st:/^\d{4}-\d{2}-\d{2}$/.test(t.st||'')?t.st:'',lk:lkN(t.lk),cm:cmN(t.cm),fl:fiN(t.fl),gl:t.gl?String(t.gl):'',pm:+t.pm||0,ur:Math.min(3,Math.max(0,Math.round(+t.ur||0))),rl:Math.min(99,Math.max(0,Math.round(+t.rl||0))),w:(w=>{if(!w||typeof w!=='object')return null;const o={};W5.forEach(([k])=>{if(w[k]&&String(w[k]).trim())o[k]=String(w[k]).slice(0,500)});return Object.keys(o).length?o:null})(t.w),cr:+t.cr||Date.now(),dn:+t.dn||0,cl:(Array.isArray(t.cl)?t.cl:[]).filter(x=>x&&String(x.t||'').trim()).map((x,i)=>({id:String(x.id||uid()),t:String(x.t),d:!!x.d,l:i&&x.l?1:0}))}))}}
 
-let S;try{const j=JSON.parse(localStorage.getItem(LS));S=j&&Array.isArray(j.tasks)?norm(j):seed()}catch(e){S=seed()}
+let seeded=false,synced=false;let S;try{const j=JSON.parse(localStorage.getItem(LS));S=j&&Array.isArray(j.tasks)?norm(j):(seeded=true,seed())}catch(e){seeded=true;S=seed()}
 let U={view:'agenda',fp:null,lt:'next',at:'hoje'};try{Object.assign(U,JSON.parse(localStorage.getItem(LU))||{})}catch(e){}
 const saveU=()=>{try{localStorage.setItem(LU,JSON.stringify(U))}catch(e){}};
 {let h=location.hash.slice(1);if(SUBV.includes(h)){U.rv=h;h='revisao'}if(VIEWS[h])U.view=h;else U.view='inicio';if(SUBV.includes(U.view)){U.rv=U.view;U.view='revisao'}}
@@ -1478,7 +1478,7 @@ function chHTML(p){if(!shOK||!sM)return `<div class="tlempty"><p><b>Conectando o
   const g=lb===m.by&&m.at-la<5*6e4;lb=m.by;la=m.at;const nm=nameOf(m.by),mine=!!m.by&&m.by===myId;
   h+=`<div class="chm${g?' grp':''}">${g?'<span class="chav e"></span>':`<span class="chav" style="--ac:${avc(m.by)}">${esc((nm[0]||'?').toUpperCase())}</span>`}<div class="chb">${g?'':`<div class="chh"><b>${esc(nm)}</b><time>${hm(m.at)}</time></div>`}<p>${linkify(esc(m.tx))}</p></div>${mine&&!m.old?`<button class="ib sm chx" data-chdel="${esc(m.id)}" aria-label="Apagar mensagem" title="Apagar">${I.x}</button>`:''}</div>`});
  return `<div class="chw"><div class="chl" id="chL">${h||`<div class="chempty"><span>${I.hash}</span><p><b>Canal de ${esc(p.name)}</b></p><p>Combine aqui o que for do projeto. Todos que têm acesso veem as mensagens.</p></div>`}</div><form class="chf" id="chF"><textarea id="chT" rows="1" placeholder="Mensagem para ${esc(p.name)} · use @nome para mencionar" aria-label="Mensagem"></textarea><button class="btn pri chs" aria-label="Enviar" title="Enviar">${I.send}</button></form></div>`}
-async function flush(){if(!ref||writing||!dirty)return;writing=true;dirty=false;setSync('saving');let retry=false;
+async function flush(){if(!ref||writing||!dirty||!synced)return;writing=true;dirty=false;setSync('saving');let retry=false;
  try{await ref.set(JSON.parse(JSON.stringify(personalOf(S))));setSync('ok')}
  catch(e){const c=e&&e.code;if(c==='unavailable'||c==='resource_exhausted'){retry=true;setSync('retry');setTimeout(()=>{dirty=true;flush()},1500+Math.random()*2000)}else{ref=null;setSync('err')}}
  writing=false;if(dirty&&!retry)flush()}
@@ -1491,12 +1491,9 @@ async function initSync(){
  try{ref=db.collection('data/users/'+id).doc('state')}catch(e){ref=null;return}
  setSync('loading');let first=true;const lt=setTimeout(()=>{if(first)setSync('offline')},10000);
  ref.onSnapshot(snap=>{const m=snap.metadata||{};if(m.hasPendingWrites)return;
-  if(!snap.exists){if(!m.fromCache&&first){first=false;clearTimeout(lt);dirty=true;flush()}return}
+  if(!snap.exists){if(!m.fromCache&&first){first=false;synced=true;clearTimeout(lt);dirty=true;flush()}return}
   const d=snap.data();if(!d||!Array.isArray(d.tasks)||!Array.isArray(d.projects))return;
-  if(+d.updated!==S.updated){
-   if(+d.updated>S.updated||(first&&S.sample&&!d.sample)){S=norm(JSON.parse(JSON.stringify(d)));mergeShared();hist.length=0;persistLocal();render()}
-   else if(first&&!m.fromCache){dirty=true;flush()}}
-  if(!m.fromCache){if(first){first=false;clearTimeout(lt)}if(!writing&&!dirty)setSync('ok')}
+  if(+d.updated!==S.updated||(first&&seeded)){if(+d.updated>S.updated||(first&&(seeded||(S.sample&&!d.sample)))){S=norm(JSON.parse(JSON.stringify(d)));seeded=false;mergeShared();hist.length=0;persistLocal();render()}    else if(first&&!m.fromCache){synced=true;dirty=true;flush()}}   if(!m.fromCache){if(first){first=false;clearTimeout(lt)}if(!synced){synced=true;if(dirty)flush()}if(!writing&&!dirty)setSync('ok')}
  },()=>{clearTimeout(lt);ref=null;setSync('err')});
 }
 
@@ -2695,7 +2692,7 @@ setInterval(pTick,1000);
  const scan=r=>{if(r.matches&&r.matches('input,textarea'))fix(r);if(r.querySelectorAll)r.querySelectorAll('input,textarea').forEach(fix)};
  try{scan(document.body);new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)scan(n)}))).observe(document.body,{childList:true,subtree:true})}catch(e){}}
 if(!location.hash)history.replaceState(null,'','#'+U.view);
-const FOCO_BUILD='20261213183409';
+const FOCO_BUILD='20261213184324';
 /* ===================== Foco na web: Supabase (login, dados, arquivos) ===================== */
 const SB_URL='https://tsebpbfkaomqytqhsziq.supabase.co',SB_KEY='sb_publishable_FfR1ZmiP9abwhZrxIkMZ2g_2X2IklwI';
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'foco.auth'}});
@@ -2803,7 +2800,7 @@ async function fwStart(session){myUid=session.user.id;
  if(error&&isNet(error)){if(localStorage.getItem('foco.uid')===myUid){ME={user_id:myUid,email:session.user.email,name:'',role:'member'};fwOpen();return}showGate('Sem conexão. Tente de novo.');return}
  if(!m){await sb.auth.signOut();showGate('Esta conta não tem acesso ao Foco. Fale com o administrador.');return}
  ME=m;try{localStorage.setItem('foco.me',JSON.stringify(m))}catch(e){}
- if(localStorage.getItem('foco.uid')!==myUid){try{localStorage.removeItem(LS)}catch(e){}S=seed();hist.length=0;try{localStorage.setItem('foco.uid',myUid)}catch(e){}}
+ if(localStorage.getItem('foco.uid')!==myUid){try{localStorage.removeItem(LS)}catch(e){}S=seed();seeded=true;hist.length=0;try{localStorage.setItem('foco.uid',myUid)}catch(e){}}
  if(m.role==='admin'){try{const{data:sd}=await sb.from('seed').select('data').eq('id',1).maybeSingle();
   if(sd&&sd.data){const{data:ex}=await sb.from('personal').select('user_id').eq('user_id',myUid).maybeSingle();
    if(!ex){const d={...sd.data,updated:Date.now(),sample:false};await sb.from('personal').upsert({user_id:myUid,data:d,updated:d.updated})}
