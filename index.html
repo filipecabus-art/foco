@@ -2695,7 +2695,7 @@ setInterval(pTick,1000);
  const scan=r=>{if(r.matches&&r.matches('input,textarea'))fix(r);if(r.querySelectorAll)r.querySelectorAll('input,textarea').forEach(fix)};
  try{scan(document.body);new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)scan(n)}))).observe(document.body,{childList:true,subtree:true})}catch(e){}}
 if(!location.hash)history.replaceState(null,'','#'+U.view);
-const FOCO_BUILD='20261213182950';
+const FOCO_BUILD='20261213183409';
 /* ===================== Foco na web: Supabase (login, dados, arquivos) ===================== */
 const SB_URL='https://tsebpbfkaomqytqhsziq.supabase.co',SB_KEY='sb_publishable_FfR1ZmiP9abwhZrxIkMZ2g_2X2IklwI';
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'foco.auth'}});
