@@ -1017,7 +1017,7 @@ body.vag .agday>.list,body.vag .agsec>.list{grid-template-columns:repeat(auto-fi
 .ntf{display:grid;gap:8px;margin-bottom:18px;padding:12px;border:1px solid color-mix(in srgb,var(--acc) 40%,var(--line));border-radius:16px;background:color-mix(in srgb,var(--acc) 6%,var(--card))}
 .ntfh{display:flex;align-items:center;gap:10px}.ntfh h3{flex:1;display:flex;align-items:center;gap:8px;font-size:16px;margin:0}.ntfh h3 svg{width:18px;height:18px;color:var(--mute)}
 .ntfh em{font-style:normal;font-size:12px;font-weight:700;background:var(--acc);color:var(--onacc);border-radius:99px;padding:1px 8px}
-.ntl{display:grid;gap:6px}
+.ntl{display:grid;gap:6px} .pff{border-color:var(--line);background:var(--card)} .pff .nti{font:700 13px var(--hf);font-style:normal} .pff .tag.prt{margin-left:6px;vertical-align:1px} .pfm{justify-self:start;font-size:13px}
 .ntr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--pc);border-radius:12px;background:var(--card);color:var(--ink)}
 .ntr:hover{border-color:var(--mute);border-left-color:var(--pc)}
 .ntr>span{flex:1;min-width:0;display:grid;gap:2px}.ntr b{font-weight:500;font-size:14.5px}.ntr b i{font-style:normal;font-weight:700}
@@ -1461,7 +1461,7 @@ function nfHTML(){const L=ntList();if(!L.length)return'';resolveNames(L.map(x=>x
   else{b=it.T.length===1?esc(ntVerb(it.T[0])):`${it.T.length} atualizações em <i>${esc(p.name)}</i>`;sm=it.T.length===1?`em ${esc(p.name)}`:it.T.slice(0,2).map(t=>esc(ntVerb(t))).join(' · ')+(it.T.length>2?' · …':'')}
   return `<button class="ntr k-${it.k}" data-nto="${esc(p.id)}" data-tab="${it.tab}" style="--pc:${pc(p)}"><i class="nti">${it.k==='ment'?'@':it.k==='msg'?I.hash:it.k==='share'?I.people:I.check}</i><span><b>${b}</b><small>${sm} · ${ago(it.at)}</small></span>${I.next}</button>`};
  return `<section class="ntf" aria-label="Avisos da equipe"><div class="ntfh"><h3>${I.people}<span>Da equipe</span><em>${L.length}</em></h3><button class="lnk" data-ntall>Marcar tudo como visto</button></div><div class="ntl">${L.map(row).join('')}</div></section>`}
-function ntSeen(pid){S.seen=S.seen||{};S.seen[pid]=Date.now();S.updated=Date.now();save()}
+function pfHTML(){const L=S.projects.filter(p=>!p.dn&&!p.pz).map(p=>({p,T:S.tasks.filter(t=>t.p===p.id&&t.c!=='done'&&t.g!=='some'&&t.g!=='in').sort(byO)})).filter(x=>x.T.length).sort((a,b)=>(+b.p.pr||0)-(+a.p.pr||0)||b.T.length-a.T.length);if(!L.length)return'';  const min=!!U.pfmin,M=U.pfall?L:L.slice(0,5),tot=L.reduce((n,x)=>n+x.T.length,0);  const row=({p,T})=>`<button class="ntr k-pf" data-pgo="${esc(p.id)}" data-tab="tarefas" style="--pc:${pc(p)}"><i class="nti">${T.length}</i><span><b>Tem ${T.length} para fazer em <i>${esc(p.name)}</i>${prTag(p)}</b><small>${T.slice(0,2).map(t=>esc(ntShort(t.t,48))).join(' · ')}${T.length>2?' · …':''}</small></span>${I.next}</button>`;  return `<section class="ntf pff" aria-label="Para fazer nos projetos"><div class="ntfh"><h3>${I.list}<span>Para fazer nos projetos</span><em title="${tot} tarefas abertas">${L.length}</em></h3><button class="lnk" data-pfmin aria-expanded="${!min}">${min?'Mostrar':'Esconder'}</button></div>${min?'':`<div class="ntl">${M.map(row).join('')}</div>${L.length>5?`<button class="lnk pfm" data-pfall>${U.pfall?'Mostrar menos':`Ver mais ${L.length-5}`}</button>`:''}`}</section>`} function ntSeen(pid){S.seen=S.seen||{};S.seen[pid]=Date.now();S.updated=Date.now();save()}
 function nameOf(id){if(!id)return 'Observação';if(id===myId)return 'Você';return NM.get(id)||'Alguém'}
 let nmBusy=false;async function resolveNames(ids){if(!UN||typeof UN.profiles!=='function'||nmBusy)return;const need=[...new Set(ids)].filter(i=>i&&i!==myId&&!NM.has(i));if(!need.length)return;nmBusy=true;
  try{const ps=await UN.profiles(need);need.forEach(i=>NM.set(i,(ps&&ps[i]&&ps[i].name)||'Alguém'))}catch(e){need.forEach(i=>NM.set(i,'Alguém'))}nmBusy=false;if(U.view==='projeto'||U.view==='entrada')render()}
@@ -1655,7 +1655,7 @@ const open=p=>S.tasks.filter(t=>t.p===p&&t.c!=='done'&&t.g!=='some').length;
 /* ---------- telas ---------- */
 const V={};
 V.entrada=()=>{const L=S.tasks.filter(t=>t.g==='in'&&vis(t)).sort((a,b)=>a.cr-b.cr);
- return `${nfHTML()}<form class="cap" id="capF"><input id="capI" placeholder="O que está na sua cabeça?" autocomplete="off" enterkeyhint="send" aria-label="Capturar"><button class="btn pri">${I.plus}<span>Capturar</span></button></form>
+ return `${nfHTML()}${pfHTML()}<form class="cap" id="capF"><input id="capI" placeholder="O que está na sua cabeça?" autocomplete="off" enterkeyhint="send" aria-label="Capturar"><button class="btn pri">${I.plus}<span>Capturar</span></button></form>
  <div class="ibar"><p><b>${L.length}</b> ${L.length===1?'item para processar':'itens para processar'}</p>${L.length?'<button class="btn pri" data-proc="all">Processar tudo</button>':''}</div>
  ${L.length?`<div class="ilist">${L.map(t=>`<div class="irow" data-id="${esc(t.id)}"><div class="it"><div class="ct">${esc(t.t)}</div><span class="ago">${w2Tag(t)}${ago(t.cr)}${t.p&&proj(t.p)?' · '+esc(proj(t.p).name):''}</span></div><button class="btn sm" data-proc="${esc(t.id)}">Processar</button><button class="ib" data-del="${esc(t.id)}" aria-label="Excluir">${I.x}</button></div>`).join('')}</div>`:empty('Entrada vazia','Mente livre. Capture algo novo quando surgir.')}
  <ol class="flow"><li><b>Capture</b>Tudo o que surgir, sem filtrar</li><li><b>Esclareça</b>É acionável? Leva 2 minutos?</li><li><b>Organize</b>Projeto, contexto e prioridade</li><li><b>Revise</b>Toda semana, em Listas</li></ol>`};
@@ -2413,7 +2413,7 @@ document.addEventListener('click',e=>{const T=e.target,c=s=>T.closest(s);let el;
   if(a==='sub'){agMenu=null;agSubFor=id;agSubL=false;refocus=`.agsf[data-agsf="${id}"] input`;render();return}
   agMenu={id,mode:agMenu&&agMenu.mode===a?'':a};if(a==='proj')refocus=`.agpf input`;render();const f=$('.agpf input');if(f)f.select();return}
  if(el=c('[data-agp]')){const id=el.closest('[data-id]').dataset.id,t=task(id),pid=el.dataset.agp||null;agMenu=null;if(t)commit(pid?'Movida para '+proj(pid).name:'Tirada do projeto',()=>{t.p=pid});return}
- if(el=c('[data-nto]')){const pid=el.dataset.nto;ntSeen(pid);U.pid=pid;U.ptab=el.dataset.tab||'canal';go('projeto');return}
+ if(c('[data-pfmin]')){U.pfmin=!U.pfmin;saveU();render();return}  if(c('[data-pfall]')){U.pfall=!U.pfall;render();return}  if(el=c('[data-nto]')){const pid=el.dataset.nto;ntSeen(pid);U.pid=pid;U.ptab=el.dataset.tab||'canal';go('projeto');return}
  if(c('[data-ntall]')){S.seen=S.seen||{};const now=Date.now();ntList().forEach(x=>{S.seen[x.p.id]=now});S.updated=now;save();render();return}
  if(el=c('[data-pshr]')){pShare(proj(el.dataset.pshr));return}
  if(el=c('[data-pshgo]')){const p=proj(el.dataset.pshgo);SM=null;closeSheet();pShareGo(p);return}
@@ -2695,7 +2695,7 @@ setInterval(pTick,1000);
  const scan=r=>{if(r.matches&&r.matches('input,textarea'))fix(r);if(r.querySelectorAll)r.querySelectorAll('input,textarea').forEach(fix)};
  try{scan(document.body);new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)scan(n)}))).observe(document.body,{childList:true,subtree:true})}catch(e){}}
 if(!location.hash)history.replaceState(null,'','#'+U.view);
-const FOCO_BUILD='20261213181942';
+const FOCO_BUILD='20261213182252';
 /* ===================== Foco na web: Supabase (login, dados, arquivos) ===================== */
 const SB_URL='https://tsebpbfkaomqytqhsziq.supabase.co',SB_KEY='sb_publishable_FfR1ZmiP9abwhZrxIkMZ2g_2X2IklwI';
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'foco.auth'}});
