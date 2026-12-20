@@ -641,7 +641,7 @@ textarea{resize:vertical;line-height:1.45}
 .ring .rf{stroke:var(--acc);fill:none;transition:stroke-dasharray .5s ease}
 .goal.done .rf{stroke:var(--ok)}
 .gp{position:absolute;left:14px;top:50%;width:46px;margin-top:-10px;text-align:center;font:600 13px/20px var(--bf)}
-.gp svg{width:16px;height:16px;stroke:var(--ok);stroke-width:3;vertical-align:-3px}
+.gp svg{width:16px;height:16px;stroke:var(--ok);stroke-width:3;vertical-align:-3px}.goal.done .gp svg{width:20px;height:20px;vertical-align:-5px}
 .gt{font:500 16px/1.25 var(--hf);overflow-wrap:anywhere}
 .goal.done .gt{text-decoration:line-through;color:var(--mute)}
 .gm{font-size:13px;color:var(--mute)}
@@ -689,7 +689,7 @@ textarea{resize:vertical;line-height:1.45}
 .ring.big{width:64px;height:64px;transform:rotate(-90deg);stroke-width:6;stroke-linecap:round}
 .gcard.done .rf{stroke:var(--ok)}
 .gpb{position:absolute;left:0;top:50%;width:64px;margin-top:-11px;text-align:center;font:600 15px/22px var(--bf)}
-.gpb svg{stroke:var(--ok);stroke-width:3;vertical-align:-4px}
+.gpb svg{stroke:var(--ok);stroke-width:3;vertical-align:-4px}.gcard.done .gpb svg{width:28px;height:28px;vertical-align:-8px}
 .gtt h3{font-size:18px;line-height:1.25;overflow-wrap:anywhere;margin-bottom:6px}
 .gcard.done h3{text-decoration:line-through;color:var(--mute)}
 .gdn{width:38px;height:38px;border-radius:50%;border:2px solid var(--line);background:none;color:transparent;display:grid;place-items:center;padding:0}
@@ -1026,6 +1026,13 @@ body.vag .agday>.list,body.vag .agsec>.list{grid-template-columns:repeat(auto-fi
 .nti{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-style:normal;font-weight:800;color:var(--ink)}.nti svg{width:16px;height:16px}
 .ntr.k-ment .nti{background:var(--acc);color:var(--onacc)}
 .fxcv{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999;display:none}
+.gwin{animation:gwglow 1s .5s ease-out both}
+.gwin :is(.gp,.gpb) svg{animation:gwjump .7s .5s cubic-bezier(.2,.8,.3,1.4) both}
+.gwin :is(.gp,.gpb) svg path{stroke-dasharray:24;stroke-dashoffset:24;animation:ckdraw .34s .56s ease-out forwards}
+.gwin .gdn.on svg{animation:ckpop .42s .5s cubic-bezier(.2,.8,.3,1.5) both}
+@keyframes gwjump{0%{transform:scale(.4)}45%{transform:translateY(-5px) scale(1.45)}70%{transform:translateY(1px) scale(.92)}100%{transform:none}}
+@keyframes gwglow{0%{box-shadow:var(--sh),0 0 0 0 color-mix(in srgb,var(--ok) 50%,transparent)}30%{border-color:var(--ok);box-shadow:var(--sh),0 0 0 5px color-mix(in srgb,var(--ok) 26%,transparent),0 0 30px 6px color-mix(in srgb,var(--ok) 32%,transparent)}100%{box-shadow:var(--sh),0 0 0 16px transparent,0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.gwin,.gwin :is(.gp,.gpb) svg,.gwin .gdn.on svg{animation:none}.gwin :is(.gp,.gpb) svg path{animation:none;stroke-dashoffset:0}}
 .tabs,.fab{display:none}
 
 @container (min-width:1040px){
@@ -1629,6 +1636,17 @@ function fxCelebrate(level){if(!level)return;const[x,y]=fxAt();try{navigator.vib
  else{fxSpark(x,y);fxConfetti(x,y,{count:22,vmin:200,vmax:440,life:1150})}
  fxRun()}
 function fxWant(l){FX.q=Math.max(FX.q,l)}
+function goalWin(id,from){if(!id)return;try{navigator.vibrate&&navigator.vibrate([16,70,26,50,40])}catch(e){}if(fxReduced())return;
+ const els=$$(`#view [data-goal="${CSS.escape(id)}"]`).filter(e=>e.matches('.goal,.gcard'));if(!els.length){const[x,y]=fxAt();fxSpark(x,y,{count:16,radius:56,size:16,width:2.6,duration:720});fxConfetti(x,y,{count:52,spread:170,vmin:260,vmax:640,life:950});fxRun();return}
+ const vis=e=>{const r=e.getBoundingClientRect(),sp=e.closest('.gstrip'),q=sp?sp.getBoundingClientRect():{left:0,right:innerWidth};return r.top>=0&&r.bottom<=innerHeight&&r.left>=Math.max(0,q.left)-1&&r.right<=Math.min(innerWidth,q.right)+1};
+ const el=els.find(vis)||els[0],wait=vis(el)?0:380;if(wait)try{el.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'})}catch(e){}
+ setTimeout(()=>{if(!el.isConnected)return;const rf=el.querySelector('.ring .rf');
+  if(rf&&rf.animate){const C=parseFloat((rf.getAttribute('stroke-dasharray')||'').split(' ')[1])||0,cs=getComputedStyle(el),a=cs.getPropertyValue('--acc').trim(),k=cs.getPropertyValue('--ok').trim();
+   if(C)try{rf.animate([{strokeDasharray:`${(C*Math.max(0,Math.min(99,from||0))/100).toFixed(2)} ${C}`,stroke:a||'currentColor'},{strokeDasharray:`${C} ${C}`,stroke:k||'currentColor'}],{duration:560,easing:'cubic-bezier(.3,.7,.2,1)'})}catch(e){}}
+  el.classList.remove('gwin');void el.offsetWidth;el.classList.add('gwin');
+  setTimeout(()=>{if(!el.isConnected)return;const r=(el.querySelector('.ring')||el).getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+   fxSpark(x,y,{count:16,radius:Math.max(48,r.width*.9),size:16,width:2.6,duration:720});fxConfetti(x,y,{count:52,spread:170,vmin:260,vmax:640,life:950});fxRun()},540);
+  setTimeout(()=>el.classList.remove('gwin'),1700)},wait)}
 
 function undo(){const b=hist.pop();if(!b){toast('Nada para desfazer');return}S=JSON.parse(b);S.updated=Date.now();save();render();toast('Desfeito')}
 let tt=0;function toast(m,u){const el=$('#toast');el.innerHTML=`<span>${esc(m)}</span>${u?'<button data-undo>Desfazer</button>':''}`;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),u?5000:2400)}
@@ -2516,7 +2534,7 @@ document.addEventListener('click',e=>{const T=e.target,c=s=>T.closest(s);let el;
  if(c('[data-undo]')){undo();return}
  if(agMenu&&!c('.agmenu')&&!c('[data-agm]')&&!c('#sheet')){agMenu=null;render();return}
  if(el=c('[data-gq]')){const g=goalOf(el.closest('[data-goal]').dataset.goal),d=+el.dataset.gq;if(g){const before=+g.mc||0,nv=Math.max(0,before+d);commit('',()=>{g.mc=nv});if(nv>=g.mt&&before<g.mt&&!g.done)toast('Alvo atingido! Marque a meta como concluída.')}return}
- if(el=c('[data-gdn]')){const g=goalOf(el.closest('[data-goal]').dataset.goal);if(g){const d=!g.done;commit(d?'Meta concluída!':'Meta reaberta',()=>{g.done=d})}return}
+ if(el=c('[data-gdn]')){const g=goalOf(el.closest('[data-goal]').dataset.goal);if(g){const d=!g.done,from=gStats({...g,done:false}).pct,id=g.id;commit(d?'Meta concluída!':'Meta reaberta',()=>{g.done=d});const n=goalOf(id);if(d&&n&&n.done)goalWin(id,from)}return}
  if(el=c('[data-gfwd]')){const g=goalOf(el.closest('[data-goal]').dataset.goal),w0=monday(0);if(g)commit('Meta trazida para esta semana',()=>{g.wk=w0;if(!g.dl||g.dl<w0)g.dl=addDays(w0,6)});return}
  if(el=c('[data-gwk]')){U.gwk=el.dataset.gwk==='0'?0:(+U.gwk||0)+ +el.dataset.gwk;saveU();render();return}
  if(el=c('[data-goal]')){openGoal(el.dataset.goal);return}
@@ -2531,7 +2549,7 @@ document.addEventListener('click',e=>{const T=e.target,c=s=>T.closest(s);let el;
  if(el=c('[data-gtk]')){const id=el.closest('[data-tid]').dataset.tid;gSave('',()=>{const t=task(id);if(t){setCol(t,t.c==='done'?'todo':'done');t.o=topO(t.c)}});return}
  if(el=c('[data-gto]')){const id=el.closest('[data-tid]').dataset.tid;closeSheet();openEdit(id);return}
  if(el=c('[data-gtday]')){if(E){E._tday=el.dataset.gtday;$$('[data-gtday]').forEach(b=>b.classList.toggle('on',b===el))}return}
- if(c('[data-gdone]')){if(E){E.done=!E.done;const d=E.done;closeSheet();if(d)toast('Meta concluída!',true)}return}
+ if(c('[data-gdone]')){if(E){E.done=!E.done;const d=E.done,id=E.id;closeSheet();if(d){toast('Meta concluída!',true);const g=goalOf(id);if(g&&g.done)goalWin(id,gStats({...g,done:false}).pct)}}return}
  if(c('[data-gdel]')){const id=E&&E.id;E=null;closeSheet();if(id)commit('Meta excluída',()=>{S.goals=(S.goals||[]).filter(g=>g.id!==id);S.tasks.forEach(t=>{if(t.gl===id)t.gl=''})});return}
  if(el=c('[data-at]')){U.at=el.dataset.at;agDay=null;agMenu=null;agSubFor=null;saveU();render();return}
  if(el=c('[data-agm]')){const id=el.closest('[data-id]').dataset.id;agMenu=agMenu&&agMenu.id===id?null:{id,mode:''};render();return}
@@ -2821,7 +2839,7 @@ setInterval(pTick,1000);
  const scan=r=>{if(r.matches&&r.matches('input,textarea'))fix(r);if(r.querySelectorAll)r.querySelectorAll('input,textarea').forEach(fix)};
  try{scan(document.body);new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)scan(n)}))).observe(document.body,{childList:true,subtree:true})}catch(e){}}
 if(!location.hash)history.replaceState(null,'','#'+U.view);
-const FOCO_BUILD='20261220203000';
+const FOCO_BUILD='20261220213000';
 /* ===================== Foco na web: Supabase (login, dados, arquivos) ===================== */
 const SB_URL='https://tsebpbfkaomqytqhsziq.supabase.co',SB_KEY='sb_publishable_FfR1ZmiP9abwhZrxIkMZ2g_2X2IklwI';
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'foco.auth'}});
