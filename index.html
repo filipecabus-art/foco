@@ -1026,10 +1026,10 @@ body.vag .agday>.list,body.vag .agsec>.list{grid-template-columns:repeat(auto-fi
 .nti{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-style:normal;font-weight:800;color:var(--ink)}.nti svg{width:16px;height:16px}
 .ntr.k-ment .nti{background:var(--acc);color:var(--onacc)}
 .fxcv{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999;display:none}
-.gwin{animation:gwglow 1s .5s ease-out both}
-.gwin :is(.gp,.gpb) svg{animation:gwjump .7s .5s cubic-bezier(.2,.8,.3,1.4) both}
-.gwin :is(.gp,.gpb) svg path{stroke-dasharray:24;stroke-dashoffset:24;animation:ckdraw .34s .56s ease-out forwards}
-.gwin .gdn.on svg{animation:ckpop .42s .5s cubic-bezier(.2,.8,.3,1.5) both}
+.gwin{animation:gwglow .6s ease-out both}
+.gwin :is(.gp,.gpb) svg{animation:gwjump .42s .06s cubic-bezier(.2,.8,.3,1.4) both}
+.gwin :is(.gp,.gpb) svg path{stroke-dasharray:24;stroke-dashoffset:24;animation:ckdraw .22s .08s ease-out forwards}
+.gwin .gdn.on svg{animation:ckpop .32s cubic-bezier(.2,.8,.3,1.5) both}
 @keyframes gwjump{0%{transform:scale(.4)}45%{transform:translateY(-5px) scale(1.45)}70%{transform:translateY(1px) scale(.92)}100%{transform:none}}
 @keyframes gwglow{0%{box-shadow:var(--sh),0 0 0 0 color-mix(in srgb,var(--ok) 50%,transparent)}30%{border-color:var(--ok);box-shadow:var(--sh),0 0 0 5px color-mix(in srgb,var(--ok) 26%,transparent),0 0 30px 6px color-mix(in srgb,var(--ok) 32%,transparent)}100%{box-shadow:var(--sh),0 0 0 16px transparent,0 0 0 0 transparent}}
 @media (prefers-reduced-motion:reduce){.gwin,.gwin :is(.gp,.gpb) svg,.gwin .gdn.on svg{animation:none}.gwin :is(.gp,.gpb) svg path{animation:none;stroke-dashoffset:0}}
@@ -1636,17 +1636,18 @@ function fxCelebrate(level){if(!level)return;const[x,y]=fxAt();try{navigator.vib
  else{fxSpark(x,y);fxConfetti(x,y,{count:22,vmin:200,vmax:440,life:1150})}
  fxRun()}
 function fxWant(l){FX.q=Math.max(FX.q,l)}
-function goalWin(id,from){if(!id)return;try{navigator.vibrate&&navigator.vibrate([16,70,26,50,40])}catch(e){}if(fxReduced())return;
- const els=$$(`#view [data-goal="${CSS.escape(id)}"]`).filter(e=>e.matches('.goal,.gcard'));if(!els.length){const[x,y]=fxAt();fxSpark(x,y,{count:16,radius:56,size:16,width:2.6,duration:720});fxConfetti(x,y,{count:52,spread:170,vmin:260,vmax:640,life:950});fxRun();return}
+function goalWin(id,from){if(!id)return;try{navigator.vibrate&&navigator.vibrate([14,40,22])}catch(e){}if(fxReduced())return;
+ const burst=(x,y,w)=>{fxSpark(x,y,{count:14,radius:Math.max(44,w*.85),size:15,width:2.5,duration:480});fxConfetti(x,y,{count:44,spread:170,vmin:300,vmax:660,life:720});fxRun()};
+ const els=$$(`#view [data-goal="${CSS.escape(id)}"]`).filter(e=>e.matches('.goal,.gcard'));
  const vis=e=>{const r=e.getBoundingClientRect(),sp=e.closest('.gstrip'),q=sp?sp.getBoundingClientRect():{left:0,right:innerWidth};return r.top>=0&&r.bottom<=innerHeight&&r.left>=Math.max(0,q.left)-1&&r.right<=Math.min(innerWidth,q.right)+1};
- const el=els.find(vis)||els[0],wait=vis(el)?0:380;if(wait)try{el.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'})}catch(e){}
- setTimeout(()=>{if(!el.isConnected)return;const rf=el.querySelector('.ring .rf');
-  if(rf&&rf.animate){const C=parseFloat((rf.getAttribute('stroke-dasharray')||'').split(' ')[1])||0,cs=getComputedStyle(el),a=cs.getPropertyValue('--acc').trim(),k=cs.getPropertyValue('--ok').trim();
-   if(C)try{rf.animate([{strokeDasharray:`${(C*Math.max(0,Math.min(99,from||0))/100).toFixed(2)} ${C}`,stroke:a||'currentColor'},{strokeDasharray:`${C} ${C}`,stroke:k||'currentColor'}],{duration:560,easing:'cubic-bezier(.3,.7,.2,1)'})}catch(e){}}
-  el.classList.remove('gwin');void el.offsetWidth;el.classList.add('gwin');
-  setTimeout(()=>{if(!el.isConnected)return;const r=(el.querySelector('.ring')||el).getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
-   fxSpark(x,y,{count:16,radius:Math.max(48,r.width*.9),size:16,width:2.6,duration:720});fxConfetti(x,y,{count:52,spread:170,vmin:260,vmax:640,life:950});fxRun()},540);
-  setTimeout(()=>el.classList.remove('gwin'),1700)},wait)}
+ const el=els.find(vis)||els[0];
+ if(!el||!vis(el)){const[x,y]=fxAt();burst(x,y,0);if(el)try{el.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'})}catch(e){}}
+ if(!el)return;const rf=el.querySelector('.ring .rf');
+ if(rf&&rf.animate){const C=parseFloat((rf.getAttribute('stroke-dasharray')||'').split(' ')[1])||0,cs=getComputedStyle(el),a=cs.getPropertyValue('--acc').trim(),k=cs.getPropertyValue('--ok').trim();
+  if(C)try{rf.animate([{strokeDasharray:`${(C*Math.max(0,Math.min(99,from||0))/100).toFixed(2)} ${C}`,stroke:a||'currentColor'},{strokeDasharray:`${C} ${C}`,stroke:k||'currentColor'}],{duration:260,easing:'cubic-bezier(.3,.7,.2,1)'})}catch(e){}}
+ el.classList.remove('gwin');void el.offsetWidth;el.classList.add('gwin');
+ if(vis(el)){const r=(el.querySelector('.ring')||el).getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,r.width)}
+ clearTimeout(el._gw);el._gw=setTimeout(()=>el.classList.remove('gwin'),900)}
 
 function undo(){const b=hist.pop();if(!b){toast('Nada para desfazer');return}S=JSON.parse(b);S.updated=Date.now();save();render();toast('Desfeito')}
 let tt=0;function toast(m,u){const el=$('#toast');el.innerHTML=`<span>${esc(m)}</span>${u?'<button data-undo>Desfazer</button>':''}`;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),u?5000:2400)}
@@ -2839,7 +2840,7 @@ setInterval(pTick,1000);
  const scan=r=>{if(r.matches&&r.matches('input,textarea'))fix(r);if(r.querySelectorAll)r.querySelectorAll('input,textarea').forEach(fix)};
  try{scan(document.body);new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)scan(n)}))).observe(document.body,{childList:true,subtree:true})}catch(e){}}
 if(!location.hash)history.replaceState(null,'','#'+U.view);
-const FOCO_BUILD='20261220213000';
+const FOCO_BUILD='20261221021000';
 /* ===================== Foco na web: Supabase (login, dados, arquivos) ===================== */
 const SB_URL='https://tsebpbfkaomqytqhsziq.supabase.co',SB_KEY='sb_publishable_FfR1ZmiP9abwhZrxIkMZ2g_2X2IklwI';
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'foco.auth'}});
