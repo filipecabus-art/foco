@@ -1025,11 +1025,12 @@ body.vag .agday>.list,body.vag .agsec>.list{grid-template-columns:repeat(auto-fi
 .ntr>svg{width:16px;height:16px;color:var(--mute);flex:none}
 .nti{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-style:normal;font-weight:800;color:var(--ink)}.nti svg{width:16px;height:16px}
 .ntr.k-ment .nti{background:var(--acc);color:var(--onacc)}
+.fver{margin-top:10px;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 .fxcv{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999;display:none}
-.gwin{animation:gwglow .6s ease-out both}
-.gwin :is(.gp,.gpb) svg{animation:gwjump .42s .06s cubic-bezier(.2,.8,.3,1.4) both}
-.gwin :is(.gp,.gpb) svg path{stroke-dasharray:24;stroke-dashoffset:24;animation:ckdraw .22s .08s ease-out forwards}
-.gwin .gdn.on svg{animation:ckpop .32s cubic-bezier(.2,.8,.3,1.5) both}
+.gwin{animation:gwglow .6s var(--gwt,0s) ease-out both}
+.gwin :is(.gp,.gpb) svg{animation:gwjump .42s calc(.06s + var(--gwt,0s)) cubic-bezier(.2,.8,.3,1.4) both}
+.gwin :is(.gp,.gpb) svg path{stroke-dasharray:24;stroke-dashoffset:24;animation:ckdraw .22s calc(.08s + var(--gwt,0s)) ease-out forwards}
+.gwin .gdn.on svg{animation:ckpop .32s var(--gwt,0s) cubic-bezier(.2,.8,.3,1.5) both}
 @keyframes gwjump{0%{transform:scale(.4)}45%{transform:translateY(-5px) scale(1.45)}70%{transform:translateY(1px) scale(.92)}100%{transform:none}}
 @keyframes gwglow{0%{box-shadow:var(--sh),0 0 0 0 color-mix(in srgb,var(--ok) 50%,transparent)}30%{border-color:var(--ok);box-shadow:var(--sh),0 0 0 5px color-mix(in srgb,var(--ok) 26%,transparent),0 0 30px 6px color-mix(in srgb,var(--ok) 32%,transparent)}100%{box-shadow:var(--sh),0 0 0 16px transparent,0 0 0 0 transparent}}
 @media (prefers-reduced-motion:reduce){.gwin,.gwin :is(.gp,.gpb) svg,.gwin .gdn.on svg{animation:none}.gwin :is(.gp,.gpb) svg path{animation:none;stroke-dashoffset:0}}
@@ -1641,6 +1642,9 @@ function gRelease(id){if(!gHold.delete(id))return;const sel='#view .gcard[data-g
  const first={};$$(sel).forEach(c=>{first[c.dataset.goal]=c.getBoundingClientRect()});render();if(!moOK())return;
  $$(sel).forEach(c=>{const f=first[c.dataset.goal];if(!f)return;const r=c.getBoundingClientRect(),dx=f.left-r.left,dy=f.top-r.top;if(Math.abs(dx)<1&&Math.abs(dy)<1)return;
   c.style.transition='none';c.style.transform=`translate(${dx}px,${dy}px)`;requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transition='transform .45s cubic-bezier(.2,.8,.2,1)';c.style.transform='';setTimeout(()=>{c.style.transition=''},500)}))})}
+const GW={id:null,t0:0,mo:null};
+function gwKeep(){if(!GW.id)return;const t=performance.now()-GW.t0;if(t>850){GW.id=null;return}
+ $$(`#view [data-goal="${CSS.escape(GW.id)}"]`).filter(e=>e.matches('.goal,.gcard')&&!e.classList.contains('gwin')).forEach(e=>{e.style.setProperty('--gwt',(-t|0)+'ms');e.classList.add('gwin');setTimeout(()=>{e.classList.remove('gwin');e.style.removeProperty('--gwt')},Math.max(0,900-t))})}
 function goalWin(id,from){if(!id)return;try{navigator.vibrate&&navigator.vibrate([14,40,22])}catch(e){}if(fxReduced())return;
  const burst=(x,y,w)=>{fxSpark(x,y,{count:14,radius:Math.max(44,w*.85),size:15,width:2.5,duration:480});fxConfetti(x,y,{count:44,spread:170,vmin:300,vmax:660,life:720});fxRun()};
  const els=$$(`#view [data-goal="${CSS.escape(id)}"]`).filter(e=>e.matches('.goal,.gcard'));
@@ -1650,7 +1654,8 @@ function goalWin(id,from){if(!id)return;try{navigator.vibrate&&navigator.vibrate
  if(!el)return;const rf=el.querySelector('.ring .rf');
  if(rf&&rf.animate){const C=parseFloat((rf.getAttribute('stroke-dasharray')||'').split(' ')[1])||0,cs=getComputedStyle(el),a=cs.getPropertyValue('--acc').trim(),k=cs.getPropertyValue('--ok').trim();
   if(C)try{rf.animate([{strokeDasharray:`${(C*Math.max(0,Math.min(99,from||0))/100).toFixed(2)} ${C}`,stroke:a||'currentColor'},{strokeDasharray:`${C} ${C}`,stroke:k||'currentColor'}],{duration:260,easing:'cubic-bezier(.3,.7,.2,1)'})}catch(e){}}
- el.classList.remove('gwin');void el.offsetWidth;el.classList.add('gwin');
+ GW.id=id;GW.t0=performance.now();if(!GW.mo&&window.MutationObserver){const v=$('#view');if(v){GW.mo=new MutationObserver(gwKeep);GW.mo.observe(v,{childList:true,subtree:true})}}
+ el.style.removeProperty('--gwt');el.classList.remove('gwin');void el.offsetWidth;el.classList.add('gwin');
  if(vis(el)){const r=(el.querySelector('.ring')||el).getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,r.width)}
  clearTimeout(el._gw);el._gw=setTimeout(()=>el.classList.remove('gwin'),900)}
 function goalDone(id,from){gHold.add(id);goalWin(id,from);setTimeout(()=>gRelease(id),fxReduced()?350:1000)}
@@ -1832,7 +1837,7 @@ function gStats(g){const T=S.tasks.filter(t=>t.gl===g.id&&t.g!=='some'),cl=g.cl|
 function goalCard(g){const s=gStats(g),C=+(2*Math.PI*17).toFixed(2),late=g.wk<monday(0)&&!g.done;
  return `<button class="goal${g.done?' done':''}" data-goal="${esc(g.id)}" aria-label="Meta: ${esc(g.t)}, ${s.pct}%"><svg class="ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="17" class="rb"/><circle cx="22" cy="22" r="17" class="rf" stroke-dasharray="${(C*s.pct/100).toFixed(2)} ${C}"${s.pct?'':' opacity="0"'}/></svg><span class="gp">${g.done?I.check:s.pct+'%'}</span><span class="gt">${esc(g.t)}</span><span class="gm">${late?'<em>da semana passada</em>':''}${s.met?`<b>${+g.mc||0} de ${+g.mt}</b> ${esc(g.mu)}`:s.tot?`${s.dn} de ${s.tot} itens`:'Toque para planejar'}${g.dl&&!g.done?(g.dl<dstr(0)?' · <em>prazo passou</em>':` · até ${dayLbl(g.dl).toLowerCase()}`):''}</span><span class="gtags"><span class="smart" title="SMART">${(o=>SM5.map(([k,l])=>`<i class="${o[k]?'on':''}" title="${l}">${k}</i>`).join(''))(smartOk(g))}</span>${g.tags.map(t=>`<i>${esc(t)}</i>`).join('')}</span></button>`}
 function goalsStrip(){const w0=monday(0),wk=U.gw===1?monday(1):w0;
- const G=(S.goals||[]).filter(g=>g.wk===wk||(U.gw!==1&&g.wk<w0&&!g.done)).filter(g=>!isTag(U.fp)||g.tags.includes(U.fp.slice(4))).sort((a,b)=>(gDn(a)-gDn(b))||(a.cr-b.cr));
+ const G=(S.goals||[]).filter(g=>g.wk===wk||(U.gw!==1&&g.wk<w0&&!gDn(g))).filter(g=>!isTag(U.fp)||g.tags.includes(U.fp.slice(4))).sort((a,b)=>(gDn(a)-gDn(b))||(a.cr-b.cr));
  const dn=G.filter(g=>g.done).length;
  return `<section class="goals"><div class="gh"><h3>${I.goal}Metas da semana</h3><div class="seg gseg"><button data-gw="0" class="${U.gw!==1?'on':''}">Esta</button><button data-gw="1" class="${U.gw===1?'on':''}">Próxima</button></div><button class="lnk gall" data-view="metas">Ver todas</button><span class="gsub">${dmS(wk)} – ${dmS(addDays(wk,6))}${G.length?` · ${dn}/${G.length} concluídas`:''}</span></div><div class="gstrip">${G.map(goalCard).join('')}<button class="goal gadd" data-gnew>${I.plus}<span>${G.length?'Nova meta':'Definir as metas da semana'}</span></button></div></section>`}
 const newWk=()=>U.view==='revisao'&&U.rv==='metas'?monday(+U.gwk||0):U.gw===1?monday(1):monday(0);
@@ -1845,7 +1850,7 @@ function gBig(g,pend){const s=gStats(g),ok=smartOk(g),C=+(2*Math.PI*30).toFixed(
  ${P.length||g.tags.length?`<div class="gprj">${P.map(p=>tagP(p)).join('')}${g.tags.map(t=>`<span class="ptag">${esc(t)}</span>`).join('')}</div>`:''}
  ${pend?`<button type="button" class="btn sm" data-gfwd>Trazer para esta semana</button>`:''}</article>`}
 const gKey=g=>g.go||g.cr||0;
-V.metas=()=>{const off=+U.gwk||0,wk=monday(off),w0=monday(0),A=(S.goals||[]).filter(gTagF),G=A.filter(g=>g.wk===wk).sort((a,b)=>(gDn(a)-gDn(b))||(gKey(a)-gKey(b))),pend=off===0?A.filter(g=>g.wk<w0&&!g.done).sort((a,b)=>gKey(a)-gKey(b)):[];
+V.metas=()=>{const off=+U.gwk||0,wk=monday(off),w0=monday(0),A=(S.goals||[]).filter(gTagF),G=A.filter(g=>g.wk===wk).sort((a,b)=>(gDn(a)-gDn(b))||(gKey(a)-gKey(b))),pend=off===0?A.filter(g=>g.wk<w0&&!gDn(g)).sort((a,b)=>gKey(a)-gKey(b)):[];
  const avg=G.length?Math.round(G.reduce((a,g)=>a+gStats(g).pct,0)/G.length):0,dn=G.filter(g=>g.done).length,sm=G.length?Math.round(G.reduce((a,g)=>a+Object.values(smartOk(g)).filter(Boolean).length,0)/G.length*20):0;
  const lbl=off===0?'Esta semana':off===1?'Próxima semana':off===-1?'Semana passada':off<0?`Há ${-off} semanas`:`Daqui a ${off} semanas`;
  return `<div class="wnav"><button class="ib" data-gwk="-1" aria-label="Semana anterior">${I.back}</button><div><b>${lbl}</b><span>${dmS(wk)} – ${dmS(addDays(wk,6))}</span></div><button class="ib" data-gwk="1" aria-label="Próxima semana">${I.next}</button>${off?'<button class="btn sm ghost" data-gwk="0">Voltar para esta semana</button>':''}</div>
@@ -2118,7 +2123,7 @@ V.projetos=()=>{const ut=usedTags(),ft=isTag(U.fp)?U.fp.slice(4):'',PS=S.project
  ${(D=>D.length?`<details class="pdone"><summary>${I.check}<span>Concluídos</span><em>${D.length}</em></summary><div class="pdl">${D.map(p=>{const T=S.tasks.filter(t=>t.p===p.id),dn=T.filter(t=>t.c==='done').length;return `<div class="pdr" style="--pc:${pc(p)}"><i class="dot"></i><button class="pdn" data-pgo="${esc(p.id)}" data-tab="${p.sh?'quadro':'tarefas'}"><b>${esc(p.name)}</b><small>Concluído em ${pDate(p)} · ${dn} ${dn===1?'tarefa feita':'tarefas feitas'}${p.sh?' · compartilhado':''}</small></button><button class="btn sm ghost" data-preopen="${esc(p.id)}">Reabrir</button></div>`}).join('')}</div></details>`:'')(S.projects.filter(p=>p.dn).sort((a,b)=>b.dn-a.dn))}
  <section class="data"><h3>Conta e equipe</h3><p>${esc(ME&&ME.name||'')} · ${esc(ME&&ME.email||'')}</p><div class="row"><button class="btn" data-conta>${ME&&ME.role==='admin'?'Gerenciar equipe':'Minha conta'}</button><button class="btn ghost" data-signout>Sair</button></div></section>
  <section class="data"><h3>Aparência</h3><p>Tema claro ou escuro, cor dos botões, das bordas e das colunas do quadro.</p><div class="row"><button class="btn" data-look>Personalizar cores</button></div></section>
- <section class="data"><h3>Ajuda</h3><p>Um tour rápido mostra onde fica cada coisa no Foco e como usar.</p><div class="row"><button class="btn" data-tour>Ver o tour</button></div></section>
+ <section class="data"><h3>Ajuda</h3><p>Um tour rápido mostra onde fica cada coisa no Foco e como usar.</p><div class="row"><button class="btn" data-tour>Ver o tour</button></div><p class="fver">Versão ${FOCO_BUILD.slice(6,8)}/${FOCO_BUILD.slice(4,6)} · ${FOCO_BUILD.slice(8,10)}h${FOCO_BUILD.slice(10,12)}</p></section>
  <section class="data"><h3>Seus dados</h3><p class="sync ${syncS}"><i></i><span>${SYNC[syncS]}</span></p><p>Faça uma cópia de segurança de vez em quando: copie o backup e guarde numa nota ou arquivo.</p><div class="row"><button class="btn" data-copy>Copiar backup</button><button class="btn" data-imp>Importar backup</button><button class="btn ghost danger" data-wipe>Apagar tudo</button></div></section>`};
 
 function mixHex(h,t,a){const c=[1,3,5].map(i=>parseInt(h.substr(i,2),16)),tt=t==='w'?255:0;return '#'+c.map(v=>Math.round(v+(tt-v)*a).toString(16).padStart(2,'0')).join('')}
@@ -2846,7 +2851,7 @@ setInterval(pTick,1000);
  const scan=r=>{if(r.matches&&r.matches('input,textarea'))fix(r);if(r.querySelectorAll)r.querySelectorAll('input,textarea').forEach(fix)};
  try{scan(document.body);new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)scan(n)}))).observe(document.body,{childList:true,subtree:true})}catch(e){}}
 if(!location.hash)history.replaceState(null,'','#'+U.view);
-const FOCO_BUILD='20261221022000';
+const FOCO_BUILD='20261221023500';
 /* ===================== Foco na web: Supabase (login, dados, arquivos) ===================== */
 const SB_URL='https://tsebpbfkaomqytqhsziq.supabase.co',SB_KEY='sb_publishable_FfR1ZmiP9abwhZrxIkMZ2g_2X2IklwI';
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'foco.auth'}});
